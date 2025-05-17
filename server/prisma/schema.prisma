@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Season {
+  id                Int      @id @default(autoincrement())
+  year              Int      @unique
+  championDriverId  String
+  championDriver Driver @relation("ChampionDrivers", fields: [championDriverId], references: [id])
+  races             Race[]
+
+  @@map("seasons")
+}
+
+model Driver {
+  id            String    @id 
+  givenName     String
+  familyName    String
+  dateOfBirth   DateTime?
+  nationality   String?
+  seasonsChamp  Season[]  @relation("ChampionDrivers")
+  racesWon      Race[]    @relation("RaceWinner")
+}
+
+
+model Circuit {
+  id          String    @id 
+  name        String
+  location    String?
+
+  races       Race[]
+}
+
+model Constructor {
+  id          String    @id 
+  name        String
+  nationality String?
+
+}
+model Race {
+  id           Int       @id @default(autoincrement())
+  seasonId     Int
+  round        Int
+  name         String
+  date         DateTime
+  circuitId    String
+  winnerId     String
+
+  season       Season    @relation(fields: [seasonId], references: [id])
+  circuit      Circuit   @relation(fields: [circuitId], references: [id])
+  winner       Driver    @relation("RaceWinner", fields: [winnerId], references: [id])
+
+  @@unique([seasonId, round])
+  @@map("races")
+}
