@@ -1,6 +1,9 @@
 import prisma from "../libs/prisma";
+import { RaceWinner } from "../types/api.types";
 
-export const getRaceWinnersByYearService = async (year: number) => {
+export const getRaceWinnersByYearService = async (
+  year: number
+): Promise<RaceWinner[]> => {
   const races = await prisma.race.findMany({
     where: {
       season: {
@@ -21,18 +24,29 @@ export const getRaceWinnersByYearService = async (year: number) => {
     },
   });
 
-  const winners = races
+  return races
     .map((race) => {
       const winner = race.results[0];
+      if (!winner?.driver || !winner?.team) return null;
+
       return {
+        driverId: winner.driver.id,
+        driverName: `${winner.driver.given_name} ${winner.driver.family_name}`,
+        constructorId: winner.team.id,
+        constructorName: winner.team.name,
         raceName: race.name,
-        date: race.date,
-        circuit: race.circuit,
-        driver: winner?.driver,
-        team: winner?.team,
+        raceDate: race.date.toISOString(),
+        position: winner.position,
+        points: winner.points,
+        circuit: {
+          id: race.circuit.id,
+          name: race.circuit.name,
+          country: race.circuit.country,
+          city: race.circuit.city,
+          latitude: race.circuit.latitude,
+          longitude: race.circuit.longitude,
+        },
       };
     })
-    .filter((item) => item.driver);
-
-  return winners;
+    .filter((item): item is RaceWinner => item !== null);
 };
