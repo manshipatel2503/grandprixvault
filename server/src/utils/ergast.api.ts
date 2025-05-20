@@ -13,7 +13,7 @@ export async function fetchDriverStandings(
 
 export async function fetchRaceResults(year: number): Promise<RaceTable> {
   const res = await axios.get(`${ERGAST_BASE_URL}/${year}/results/1.json`);
-  return res.data.MRData.RaceTable.Races;
+  return res.data.MRData.RaceTable;
 }
 
 export async function getSeasons(

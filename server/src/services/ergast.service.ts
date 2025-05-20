@@ -47,12 +47,6 @@ export async function saveAllSeasons(fromYear: number, toYear: number) {
   }
 
   const mapped = mapErgastFullData(allDriverStandings, allRaceResults);
-  // await prisma.result.deleteMany();
-  // await prisma.race.deleteMany();
-  // await prisma.season.deleteMany();
-  // await prisma.circuit.deleteMany();
-  // await prisma.team.deleteMany();
-  // await prisma.driver.deleteMany();
   await prisma.driver.createMany({
     data: mapped.drivers,
     skipDuplicates: true,

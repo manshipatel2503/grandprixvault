@@ -114,7 +114,7 @@ export const mapErgastFullData = (
   }
 
   for (const seasonRaces of raceResultData) {
-    for (const race of seasonRaces as any) {
+    for (const race of seasonRaces.Races) {
       // Add circuit if not exists
       const circuit = race.Circuit;
       if (!circuitsMap.has(circuit.circuitId)) {
@@ -129,7 +129,7 @@ export const mapErgastFullData = (
         id: raceId,
         name: race.raceName,
         season_id:
-          seasons.find((s) => s.year === parseInt(race.season))?.id || "", // linking season by year
+          seasons.find((s) => s.year === parseInt(race.season))?.id || "",
         circuit_id: mappedCircuit.id,
         date: new Date(race.date),
         url: race.url,
@@ -165,7 +165,7 @@ export const mapErgastFullData = (
           grid: parseInt(result.grid),
           laps: parseInt(result.laps),
           time: result.Time.time,
-          points: Math.floor(parseFloat(result.points)), // points is Int in your schema
+          points: Math.floor(parseFloat(result.points)),
           round: parseInt(race.round),
         });
       }
