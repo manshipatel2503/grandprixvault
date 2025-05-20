@@ -1,5 +1,6 @@
 export type Driver = {
-  driver_id: string;
+  id: string;
+  slug: string;
   given_name: string;
   family_name: string;
   permanent_number: number;
@@ -9,14 +10,16 @@ export type Driver = {
 };
 
 export type Team = {
-  team_id: string;
+  id: string;
+  slug: string;
   name: string;
   nationality: string;
   url: string;
 };
 
 export type Circuit = {
-  circuit_id: string;
+  id: string;
+  slug: string;
   name: string;
   country: string;
   city: string;
@@ -26,15 +29,16 @@ export type Circuit = {
 };
 
 export type Race = {
-  race_id: string;
+  id: string;
   name: string;
   circuit_id: string;
-  season_id: number;
+  season_id: string;
   date: Date;
   url: string;
 };
 
 export type RaceResult = {
+  id: string;
   race_id: string;
   driver_id: string;
   team_id: string;
@@ -47,6 +51,7 @@ export type RaceResult = {
 };
 
 export type Season = {
+  id: string;
   year: number;
   champion_id: string;
   champion_points: number;

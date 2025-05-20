@@ -6,12 +6,57 @@ import {
   RaceResult,
   Season,
 } from "../model/db.model";
-import { RaceTable, StandingsTable } from "../model/ergast.model";
+import {
+  ErgastCircuit,
+  ErgastConstructor,
+  ErgastDriver,
+  RaceTable,
+  StandingsTable,
+} from "../model/ergast.model";
+import { v4 as uuidv4 } from "uuid";
 
-export function mapErgastFullData(
+const mapDriver = (driver: ErgastDriver, id: string): Driver => {
+  return {
+    id,
+    slug: driver.driverId,
+    given_name: driver.givenName,
+    family_name: driver.familyName,
+    permanent_number: driver.permanentNumber
+      ? parseInt(driver.permanentNumber)
+      : 0,
+    code: driver.code,
+    nationality: driver.nationality,
+    date_of_birth: new Date(driver.dateOfBirth),
+  };
+};
+
+const mapTeam = (constructor: ErgastConstructor, id: string): Team => {
+  return {
+    id,
+    slug: constructor.constructorId,
+    name: constructor.name,
+    nationality: constructor.nationality,
+    url: constructor.url,
+  };
+};
+
+const mapCircuit = (circuit: ErgastCircuit, id: string): Circuit => {
+  return {
+    id,
+    slug: circuit.circuitId,
+    name: circuit.circuitName,
+    url: circuit.url,
+    city: circuit.Location.locality,
+    country: circuit.Location.country,
+    latitude: parseFloat(circuit.Location.lat),
+    longitude: parseFloat(circuit.Location.long),
+  };
+};
+
+export const mapErgastFullData = (
   standingsData: StandingsTable[],
   raceResultData: RaceTable[]
-) {
+) => {
   const driversMap = new Map<string, Driver>();
   const constructorsMap = new Map<string, Team>();
   const circuitsMap = new Map<string, Circuit>();
@@ -39,104 +84,88 @@ export function mapErgastFullData(
 
     const champion = standingList.DriverStandings[0];
 
+    // Add driver if not exists
     const driver = champion.Driver;
     if (!driversMap.has(driver.driverId)) {
-      driversMap.set(driver.driverId, {
-        driver_id: driver.driverId,
-        given_name: driver.givenName,
-        family_name: driver.familyName,
-        permanent_number: driver.permanentNumber
-          ? parseInt(driver.permanentNumber)
-          : 0,
-        code: driver.code,
-        nationality: driver.nationality,
-        date_of_birth: new Date(driver.dateOfBirth),
-      });
+      const driverId = uuidv4();
+      driversMap.set(driver.driverId, mapDriver(driver, driverId));
     }
+    const mappedDriver = driversMap.get(driver.driverId)!;
 
-    // Map champion constructor
+    // Add constructor if not exists
     const constructor = champion.Constructors[0];
     if (!constructorsMap.has(constructor.constructorId)) {
-      constructorsMap.set(constructor.constructorId, {
-        team_id: constructor.constructorId,
-        name: constructor.name,
-        nationality: constructor.nationality,
-        url: constructor.url,
-      });
+      const teamId = uuidv4();
+      constructorsMap.set(
+        constructor.constructorId,
+        mapTeam(constructor, teamId)
+      );
     }
+    const mappedTeam = constructorsMap.get(constructor.constructorId)!;
 
     seasons.push({
+      id: uuidv4(),
       year: parseInt(standingTable.season),
-      champion_id: driver.driverId,
+      champion_id: mappedDriver.id,
       champion_points: parseInt(champion.points),
       champion_wins: parseInt(champion.wins),
-      team_id: constructor.constructorId,
+      team_id: mappedTeam.id,
     });
   }
 
-  // Process races and race results, including circuits, drivers, constructors
   for (const seasonRaces of raceResultData) {
-    // console.log("seasonRaces", seasonRaces);
     for (const race of seasonRaces as any) {
+      // Add circuit if not exists
       const circuit = race.Circuit;
       if (!circuitsMap.has(circuit.circuitId)) {
-        circuitsMap.set(circuit.circuitId, {
-          circuit_id: circuit.circuitId,
-          name: circuit.circuitName,
-          url: circuit.url,
-          city: circuit.Location.locality,
-          country: circuit.Location.country,
-          latitude: parseFloat(circuit.Location.lat),
-          longitude: parseFloat(circuit.Location.long),
-        });
+        const circuitId = uuidv4();
+        circuitsMap.set(circuit.circuitId, mapCircuit(circuit, circuitId));
       }
+      const mappedCircuit = circuitsMap.get(circuit.circuitId)!;
 
-      const raceId = `${race.season}_${race.round.padStart(2, "0")}`; // Ensure 2-digit round
+      // Create race entity
+      const raceId = uuidv4();
       races.push({
-        race_id: raceId,
+        id: raceId,
         name: race.raceName,
-        season_id: parseInt(race.season),
-        circuit_id: circuit.circuitId,
+        season_id:
+          seasons.find((s) => s.year === parseInt(race.season))?.id || "", // linking season by year
+        circuit_id: mappedCircuit.id,
         date: new Date(race.date),
         url: race.url,
       });
 
       for (const result of race.Results) {
+        // Add driver if not exists
         const driver = result.Driver;
         if (!driversMap.has(driver.driverId)) {
-          driversMap.set(driver.driverId, {
-            driver_id: driver.driverId,
-            given_name: driver.givenName,
-            family_name: driver.familyName,
-            permanent_number: driver.permanentNumber
-              ? parseInt(driver.permanentNumber)
-              : 0,
-            code: driver.code,
-            nationality: driver.nationality,
-            date_of_birth: new Date(driver.dateOfBirth),
-          });
+          const driverId = uuidv4();
+          driversMap.set(driver.driverId, mapDriver(driver, driverId));
         }
+        const mappedDriver = driversMap.get(driver.driverId)!;
 
-        // Add constructors if not exist
+        // Add constructor if not exists
         const constructor = result.Constructor;
         if (!constructorsMap.has(constructor.constructorId)) {
-          constructorsMap.set(constructor.constructorId, {
-            team_id: constructor.constructorId,
-            name: constructor.name,
-            nationality: constructor.nationality,
-            url: constructor.url,
-          });
+          const teamId = uuidv4();
+          constructorsMap.set(
+            constructor.constructorId,
+            mapTeam(constructor, teamId)
+          );
         }
+        const mappedTeam = constructorsMap.get(constructor.constructorId)!;
 
+        // Create race result entity
         raceResults.push({
+          id: uuidv4(),
           race_id: raceId,
-          driver_id: driver.driverId,
-          team_id: constructor.constructorId,
+          driver_id: mappedDriver.id,
+          team_id: mappedTeam.id,
           position: parseInt(result.position),
           grid: parseInt(result.grid),
           laps: parseInt(result.laps),
           time: result.Time.time,
-          points: parseFloat(result.points),
+          points: Math.floor(parseFloat(result.points)), // points is Int in your schema
           round: parseInt(race.round),
         });
       }
@@ -151,4 +180,4 @@ export function mapErgastFullData(
     races,
     raceResults,
   };
-}
+};

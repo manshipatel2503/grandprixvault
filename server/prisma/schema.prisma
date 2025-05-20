@@ -7,87 +7,84 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model season {
-  year            Int      @id
-  champion_id      String
-  champion_points  Int
-  champion_wins    Int
-  champion        driver   @relation("SeasonChampion", fields: [champion_id], references: [driver_id])
-  team_id    String
-  team      team @relation("SeasonTeam", fields: [team_id], references: [team_id])
-
-  races           race[]
+  id               String   @id @default(uuid()) @db.Uuid
+  year             Int      @unique @db.Integer
+  champion_id      String   @db.Uuid
+  champion_points  Int      @db.Integer
+  champion_wins    Int      @db.Integer
+  champion         driver   @relation("SeasonChampion", fields: [champion_id], references: [id])
+  team_id          String   @db.Uuid
+  team             team     @relation("SeasonTeam", fields: [team_id], references: [id])
+  races            race[]
 }
 
 model driver {
-  driver_id         String   @id
-  given_name        String
-  family_name       String
-  permanent_number  Int
-  code             String   @db.VarChar(3)
-  nationality      String
-  date_of_birth      DateTime
-
-  seasons          season[] @relation("SeasonChampion")
-  results          result[]
+  id                String   @id @default(uuid()) @db.Uuid
+  slug              String   @unique @db.VarChar(100)
+  given_name        String   @db.VarChar(100)
+  family_name       String   @db.VarChar(100)
+  permanent_number  Int      @db.Integer
+  code              String   @db.Char(3)
+  nationality       String   @db.VarChar(100)
+  date_of_birth     DateTime @db.Timestamp(3)
+  seasons           season[] @relation("SeasonChampion")
+  results           result[]
 }
 
 model team {
-  team_id String @id
-  url           String
-  name          String
-  nationality   String
-
-  results       result[]
-  seasons       season[] @relation("SeasonTeam") 
-
+  id           String   @id @default(uuid()) @db.Uuid
+  slug         String   @unique @db.VarChar(100)
+  url          String   @db.Text
+  name         String   @db.VarChar(100)
+  nationality  String   @db.VarChar(100)
+  results      result[]
+  seasons      season[] @relation("SeasonTeam")
 }
 
 model result {
-  result_id      Int      @id @default(autoincrement())
-  race_id        String
-  driver_id      String
-  team_id String
-  round         Int
-  grid          Int
-  laps          Int
-  time          String
-  points        Int
-  created_at     DateTime @default(now())
-  updated_at     DateTime @updatedAt
-  position      Int
+  id          String   @id @default(uuid()) @db.Uuid
+  race_id     String   @db.Uuid
+  driver_id   String   @db.Uuid
+  team_id     String   @db.Uuid
+  round       Int      @db.Integer
+  grid        Int      @db.Integer
+  laps        Int      @db.Integer
+  time        String   @db.VarChar(50)
+  points      Int      @db.Integer
+  created_at  DateTime @default(now()) @db.Timestamp(3)
+  updated_at  DateTime @updatedAt @db.Timestamp(3)
+  position    Int      @db.Integer
 
-  race          race       @relation(fields: [race_id], references: [race_id])
-  driver        driver     @relation(fields: [driver_id], references: [driver_id])
-  team   team @relation(fields: [team_id], references: [team_id])
+  race        race     @relation(fields: [race_id], references: [id])
+  driver      driver   @relation(fields: [driver_id], references: [id])
+  team        team     @relation(fields: [team_id], references: [id])
 
-    @@unique([race_id, driver_id])
-
+  @@unique([race_id, driver_id])
 }
 
 model race {
-  race_id    String @id
-  name      String
-  circuit_id String
-  season_id  Int
-  date      DateTime
-  url       String
-  
-  season    season   @relation(fields: [season_id], references: [year])
-  circuit   circuit  @relation(fields: [circuit_id], references: [circuit_id])
-  results   result[]
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String    @db.VarChar(100)
+  circuit_id String    @db.Uuid
+  season_id  String    @db.Uuid
+  date       DateTime  @db.Timestamp(3)
+  url        String    @db.Text
 
+  season     season    @relation(fields: [season_id], references: [id])
+  circuit    circuit   @relation(fields: [circuit_id], references: [id])
+  results    result[]
 }
 
 model circuit {
-  circuit_id String @id
-  url       String
-  name      String
-  country   String
-  city      String
-  latitude  Float
-  longitude Float
+  id        String  @id @default(uuid()) @db.Uuid
+  slug      String  @unique @db.VarChar(100)
+  url       String  @db.Text
+  name      String  @db.VarChar(100)
+  country   String  @db.VarChar(100)
+  city      String  @db.VarChar(100)
+  latitude  Float   @db.DoublePrecision
+  longitude Float   @db.DoublePrecision
 
   races     race[]
 }

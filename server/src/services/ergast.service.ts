@@ -47,8 +47,24 @@ export async function saveAllSeasons(fromYear: number, toYear: number) {
   }
 
   const mapped = mapErgastFullData(allDriverStandings, allRaceResults);
-  const seasonUpdates = mapped.seasons.map((season) =>
-    prisma.season.upsert({
+  // await prisma.result.deleteMany();
+  // await prisma.race.deleteMany();
+  // await prisma.season.deleteMany();
+  // await prisma.circuit.deleteMany();
+  // await prisma.team.deleteMany();
+  // await prisma.driver.deleteMany();
+  await prisma.driver.createMany({
+    data: mapped.drivers,
+    skipDuplicates: true,
+  });
+  await prisma.team.createMany({ data: mapped.teams, skipDuplicates: true });
+  await prisma.circuit.createMany({
+    data: mapped.circuits,
+    skipDuplicates: true,
+  });
+
+  for (const season of mapped.seasons) {
+    await prisma.season.upsert({
       where: { year: season.year },
       create: season,
       update: {
@@ -57,23 +73,14 @@ export async function saveAllSeasons(fromYear: number, toYear: number) {
         champion_wins: season.champion_wins,
         team_id: season.team_id,
       },
-    })
-  );
+    });
+  }
 
-  await prisma.$transaction([
-    prisma.driver.createMany({ data: mapped.drivers, skipDuplicates: true }),
-    prisma.team.createMany({
-      data: mapped.teams,
-      skipDuplicates: true,
-    }),
-    prisma.circuit.createMany({ data: mapped.circuits, skipDuplicates: true }),
-    ...seasonUpdates,
-    prisma.race.createMany({ data: mapped.races, skipDuplicates: true }),
-    prisma.result.createMany({
-      data: mapped.raceResults,
-      skipDuplicates: true,
-    }),
-  ]);
+  await prisma.race.createMany({ data: mapped.races, skipDuplicates: true });
+  await prisma.result.createMany({
+    data: mapped.raceResults,
+    skipDuplicates: true,
+  });
 
   return {
     mapped: mapped as any,
