@@ -3,15 +3,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
 const dotenv_1 = __importDefault(require("dotenv"));
-const app_1 = __importDefault(require("./app"));
+const ergast_service_1 = require("./services/ergast.service");
 dotenv_1.default.config();
-app_1.default.get("/", (req, res) => {
-    res.send("hello I am here.......");
+const app = (0, express_1.default)();
+const port = process.env.PORT || 3000;
+app.use(express_1.default.json());
+app.get("/health", (req, res) => {
+    res.json({ status: "ok" });
 });
-app_1.default
-    .listen(process.env.PORT, () => {
-    console.log("your server is running");
-})
-    .on("error", (e) => console.log(e));
+app.get("/temp", async (req, res) => {
+    const result = await (0, ergast_service_1.saveAllSeasons)(2005, 2008);
+    res.json({ data: result });
+});
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+});
 //# sourceMappingURL=server.js.map

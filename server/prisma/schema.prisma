@@ -1,12 +1,5 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
-  output   = "../generated/prisma"
 }
 
 datasource db {
@@ -14,54 +7,87 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Season {
-  id                Int      @id @default(autoincrement())
-  year              Int      @unique
-  championDriverId  String
-  championDriver Driver @relation("ChampionDrivers", fields: [championDriverId], references: [id])
-  races             Race[]
 
-  @@map("seasons")
+model season {
+  year            Int      @id
+  champion_id      String
+  champion_points  Int
+  champion_wins    Int
+  champion        driver   @relation("SeasonChampion", fields: [champion_id], references: [driver_id])
+  team_id    String
+  team      team @relation("SeasonTeam", fields: [team_id], references: [team_id])
+
+  races           race[]
 }
 
-model Driver {
-  id            String    @id 
-  givenName     String
-  familyName    String
-  dateOfBirth   DateTime?
-  nationality   String?
-  seasonsChamp  Season[]  @relation("ChampionDrivers")
-  racesWon      Race[]    @relation("RaceWinner")
+model driver {
+  driver_id         String   @id
+  given_name        String
+  family_name       String
+  permanent_number  Int
+  code             String   @db.VarChar(3)
+  nationality      String
+  date_of_birth      DateTime
+
+  seasons          season[] @relation("SeasonChampion")
+  results          result[]
 }
 
+model team {
+  team_id String @id
+  url           String
+  name          String
+  nationality   String
 
-model Circuit {
-  id          String    @id 
-  name        String
-  location    String?
-
-  races       Race[]
-}
-
-model Constructor {
-  id          String    @id 
-  name        String
-  nationality String?
+  results       result[]
+  seasons       season[] @relation("SeasonTeam") 
 
 }
-model Race {
-  id           Int       @id @default(autoincrement())
-  seasonId     Int
-  round        Int
-  name         String
-  date         DateTime
-  circuitId    String
-  winnerId     String
 
-  season       Season    @relation(fields: [seasonId], references: [id])
-  circuit      Circuit   @relation(fields: [circuitId], references: [id])
-  winner       Driver    @relation("RaceWinner", fields: [winnerId], references: [id])
+model result {
+  result_id      Int      @id @default(autoincrement())
+  race_id        String
+  driver_id      String
+  team_id String
+  round         Int
+  grid          Int
+  laps          Int
+  time          String
+  points        Int
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  position      Int
 
-  @@unique([seasonId, round])
-  @@map("races")
+  race          race       @relation(fields: [race_id], references: [race_id])
+  driver        driver     @relation(fields: [driver_id], references: [driver_id])
+  team   team @relation(fields: [team_id], references: [team_id])
+
+    @@unique([race_id, driver_id])
+
+}
+
+model race {
+  race_id    String @id
+  name      String
+  circuit_id String
+  season_id  Int
+  date      DateTime
+  url       String
+  
+  season    season   @relation(fields: [season_id], references: [year])
+  circuit   circuit  @relation(fields: [circuit_id], references: [circuit_id])
+  results   result[]
+
+}
+
+model circuit {
+  circuit_id String @id
+  url       String
+  name      String
+  country   String
+  city      String
+  latitude  Float
+  longitude Float
+
+  races     race[]
 }
