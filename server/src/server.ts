@@ -1,19 +1,15 @@
-import express from "express";
+// server.ts
 import dotenv from "dotenv";
-import { saveAllSeasons } from "./services/ergast.service";
-
+import app from "./app"; // ← use the app you configured
+// import { saveAllSeasons } from "./services/ergast.service";
 dotenv.config();
 
-const app = express();
 const port = process.env.PORT || 3000;
-
-app.use(express.json());
 
 // Basic health check endpoint
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
-
 // app.get("/temp", async (req, res) => {
 //   const result = await saveAllSeasons(2005, 2025);
 //   res.json({ data: result });

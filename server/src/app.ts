@@ -1,10 +1,14 @@
+// App.ts
 import express from "express";
 import dotenv from "dotenv";
-dotenv.config();
+import seasonRoutes from "./routes/season";
+import raceRoutes from "./routes/race";
 
+dotenv.config();
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
+app.use("/api/seasons", seasonRoutes);
+app.use("/api/races", raceRoutes);
 
 export default app;

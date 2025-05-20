@@ -15,6 +15,15 @@ import {
 } from "../model/ergast.model";
 import { v4 as uuidv4 } from "uuid";
 
+type ErgastToDbMappedResponse = {
+  drivers: Driver[];
+  teams: Team[];
+  circuits: Circuit[];
+  seasons: Season[];
+  races: Race[];
+  raceResults: RaceResult[];
+};
+
 const mapDriver = (driver: ErgastDriver, id: string): Driver => {
   return {
     id,
@@ -53,10 +62,10 @@ const mapCircuit = (circuit: ErgastCircuit, id: string): Circuit => {
   };
 };
 
-export const mapErgastFullData = (
+export const mapErgastData = (
   standingsData: StandingsTable[],
   raceResultData: RaceTable[]
-) => {
+): ErgastToDbMappedResponse => {
   const driversMap = new Map<string, Driver>();
   const constructorsMap = new Map<string, Team>();
   const circuitsMap = new Map<string, Circuit>();
