@@ -13,18 +13,20 @@
     "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "build",
+    "rootDir": "src",
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "allowSyntheticDefaultImports": true,
     "incremental": true,
     "skipLibCheck": true,
+    "tsBuildInfoFile": "build/.tsbuildinfo",
     "strictBindCallApply": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "allowImportingTsExtensions": false,
     "noEmit": false
   },
-  // "include": ["./src/**/*"],
+  "include": ["./src/**/*"],
   "exclude": ["./node_modules", "./generated", "./prisma"]
 }
