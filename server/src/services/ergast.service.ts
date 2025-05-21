@@ -1,10 +1,6 @@
 import { mapErgastData } from "../mapper/ergast.mapper";
 import { RaceTable, StandingsTable } from "../types";
-import {
-  fetchDriverStandings,
-  fetchRaceResults,
-  getSeasons,
-} from "../utils/ergast.api";
+import { fetchDriverStandings, fetchRaceResults, getSeasons } from "../utils";
 import prisma from "../libs/prisma";
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

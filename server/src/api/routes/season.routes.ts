@@ -1,5 +1,5 @@
 import express from "express";
-import { getAllSeasonChampions } from "../controllers/season.controller";
+import { getAllSeasonChampions } from "../controllers";
 
 const router = express.Router();
 

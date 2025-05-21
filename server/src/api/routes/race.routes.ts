@@ -1,5 +1,5 @@
 import express from "express";
-import { getRaceWinnersByYear } from "../controllers/race.controller";
+import { getRaceWinnersByYear } from "../controllers";
 import { RaceYearParams } from "../../types/api.types";
 
 const router = express.Router();

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { getRaceWinnersByYearService } from "../../services/race.service";
+import { getRaceWinnersByYearService } from "../../services";
 import {
   RaceWinnersResponse,
   ErrorResponse,

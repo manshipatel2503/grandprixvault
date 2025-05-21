@@ -1,8 +1,7 @@
 // App.ts
 import express from "express";
 import dotenv from "dotenv";
-import raceRoutes from "./api/routes/race.routes";
-import seasonRoutes from "./api/routes/season.routes";
+import { raceRoutes, seasonRoutes } from "./api/routes";
 import {
   errorHandler,
   notFoundHandler,
