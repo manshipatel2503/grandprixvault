@@ -1,29 +1,69 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, Response, NextFunction, ErrorRequestHandler } from "express";
+import {
+  AppError,
+  BadRequestError,
+  InternalServerError,
+} from "../../utils/errors/AppError";
 import { ErrorResponse } from "../../types/api.types";
 
 /**
  * Global error handling middleware
  */
-export const errorHandler = (
-  err: Error,
+export const errorHandler: ErrorRequestHandler = (
+  err: Error | AppError,
   req: Request,
   res: Response<ErrorResponse>,
   next: NextFunction
-) => {
+): void => {
   console.error(err.stack);
 
-  res.status(500).json({
-    message: "Internal Server Error",
-    statusCode: 500,
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      message: err.message,
+      statusCode: err.statusCode,
+    });
+    return;
+  }
+
+  if (err.name === "ZodError") {
+    const zodError = new BadRequestError("Validation Error");
+    res.status(zodError.statusCode).json({
+      message: zodError.message,
+      statusCode: zodError.statusCode,
+      errors: err.message,
+    });
+    return;
+  }
+
+  if (err.name === "PrismaClientKnownRequestError") {
+    const dbError = new BadRequestError("Database Error");
+    res.status(dbError.statusCode).json({
+      message: dbError.message,
+      statusCode: dbError.statusCode,
+    });
+    return;
+  }
+
+  const serverError = new InternalServerError();
+  res.status(serverError.statusCode).json({
+    message: serverError.message,
+    statusCode: serverError.statusCode,
+  });
+};
+
+export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
+  const notFoundError = new AppError("Route not found", 404);
+  res.status(notFoundError.statusCode).json({
+    message: notFoundError.message,
+    statusCode: notFoundError.statusCode,
   });
 };
 
 /**
- * Not found middleware
+ * Async handler wrapper to catch async errors
  */
-export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
-  res.status(404).json({
-    message: "Route not found",
-    statusCode: 404,
-  });
+export const asyncHandler = (fn: Function) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
 };

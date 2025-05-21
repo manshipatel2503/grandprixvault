@@ -1,16 +1,20 @@
 import { Request, Response } from "express";
 import { getAllSeasonChampionsService } from "../../services";
 import { SeasonChampionsResponse } from "../../types/api.types";
+import { NotFoundError } from "../../utils/errors/AppError";
+import { asyncHandler } from "../middlewares/error.middleware";
 
 /**
  * Controller for handling season-related requests
  */
-export const getAllSeasonChampions = async (req: Request, res: Response) => {
-  try {
+export const getAllSeasonChampions = asyncHandler(
+  async (req: Request, res: Response) => {
     const champions = await getAllSeasonChampionsService();
+
+    if (!champions || champions.length === 0) {
+      throw new NotFoundError("No season champions found");
+    }
+
     res.json({ champions });
-  } catch (error) {
-    console.error("Error fetching champions:", error);
-    res.status(500).json({ message: "Internal Server Error" });
   }
-};
+);

@@ -1,3 +1,5 @@
+import { ParamsDictionary } from "express-serve-static-core";
+
 export interface RaceWinner {
   driverId: string;
   driverName: string;
@@ -22,7 +24,7 @@ export interface RaceWinnersResponse {
   winners: RaceWinner[];
 }
 
-export interface RaceYearParams {
+export interface RaceYearParams extends ParamsDictionary {
   year: string;
 }
 
@@ -46,4 +48,5 @@ export interface SeasonChampionsResponse {
 export interface ErrorResponse {
   message: string;
   statusCode?: number;
+  errors?: string | string[];
 }

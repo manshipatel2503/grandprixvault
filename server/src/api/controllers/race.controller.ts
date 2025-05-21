@@ -6,45 +6,38 @@ import {
   RaceYearParams,
 } from "../../types/api.types";
 import { raceYearParamSchema } from "../validators/race.validator";
+import { BadRequestError, NotFoundError } from "../../utils/errors/AppError";
+import { asyncHandler } from "../middlewares/error.middleware";
 
 /**
  * Controller for handling race-related requests
  */
-export const getRaceWinnersByYear = async (
-  req: Request<RaceYearParams>,
-  res: Response<RaceWinnersResponse | ErrorResponse>
-): Promise<void> => {
-  const validation = raceYearParamSchema.safeParse(req.params);
+export const getRaceWinnersByYear = asyncHandler(
+  async (
+    req: Request<RaceYearParams>,
+    res: Response<RaceWinnersResponse | ErrorResponse>
+  ): Promise<void> => {
+    const validation = raceYearParamSchema.safeParse(req.params);
 
-  if (!validation.success) {
-    res.status(400).json({
-      message: validation.error.errors[0].message,
-      statusCode: 400,
-    });
-    return;
-  }
+    if (!validation.success) {
+      throw new BadRequestError(validation.error.errors[0].message);
+    }
 
-  const year = parseInt(validation.data.year);
+    const year = parseInt(validation.data.year);
 
-  if (isNaN(year)) {
-    res.status(400).json({
-      message: "Invalid year parameter",
-      statusCode: 400,
-    });
-    return;
-  }
+    if (isNaN(year)) {
+      throw new BadRequestError("Invalid year parameter");
+    }
 
-  try {
     const winners = await getRaceWinnersByYearService(year);
+
+    if (!winners || winners.length === 0) {
+      throw new NotFoundError(`No race winners found for year ${year}`);
+    }
+
     res.json({
       year,
       winners,
     });
-  } catch (error) {
-    console.error("Error fetching race winners:", error);
-    res.status(500).json({
-      message: "Internal Server Error",
-      statusCode: 500,
-    });
   }
-};
+);

@@ -16,7 +16,9 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
-app.use(helmetConfig);
+// Apply helmet security middleware
+helmetConfig.forEach((middleware) => app.use(middleware));
+
 app.use(express.json());
 
 app.use("/api/", apiLimiter);
@@ -26,12 +28,13 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
+
 app.get("/temp", async (req, res) => {
   const result = await saveAllSeasons(2005, 2025);
   res.json({ data: result });
 });
 
-// Routes
+// API routes
 app.use("/api/races", raceRoutes);
 app.use("/api/seasons", seasonRoutes);
 
