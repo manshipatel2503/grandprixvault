@@ -1,6 +1,6 @@
 import axios from "axios";
 import { ERGAST_BASE_URL } from "../constant";
-import { RaceTable, StandingsTable } from "../model/ergast.model";
+import { RaceTable, StandingsTable } from "../types/ergast.types";
 
 export async function fetchDriverStandings(
   year: number

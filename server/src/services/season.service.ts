@@ -1,5 +1,5 @@
 import prisma from "../libs/prisma";
-import { SeasonChampion } from "../types/api.types";
+import { SeasonChampion } from "../types";
 
 export const getAllSeasonChampionsService = async (): Promise<
   SeasonChampion[]

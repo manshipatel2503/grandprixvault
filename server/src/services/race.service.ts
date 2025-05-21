@@ -1,5 +1,5 @@
 import prisma from "../libs/prisma";
-import { RaceWinner } from "../types/api.types";
+import { RaceWinner } from "../types";
 
 export const getRaceWinnersByYearService = async (
   year: number

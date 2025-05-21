@@ -1,18 +1,18 @@
 import {
-  Circuit,
-  Team,
   Driver,
+  Team,
+  Circuit,
   Race,
   RaceResult,
   Season,
-} from "../model/db.model";
+} from "../types/database.types";
 import {
   ErgastCircuit,
   ErgastConstructor,
   ErgastDriver,
   RaceTable,
   StandingsTable,
-} from "../model/ergast.model";
+} from "../types/ergast.types";
 import { v4 as uuidv4 } from "uuid";
 
 type ErgastToDbMappedResponse = {

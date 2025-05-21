@@ -1,5 +1,5 @@
 import { mapErgastData } from "../mapper/ergast.mapper";
-import { RaceTable, StandingsTable } from "../model/ergast.model";
+import { RaceTable, StandingsTable } from "../types";
 import {
   fetchDriverStandings,
   fetchRaceResults,
@@ -51,12 +51,12 @@ export const saveAllSeasons = async (
   }
 
   const mappedData = mapErgastData(allDriverStandings, allRaceResults);
-  await prisma.result.deleteMany();
-  await prisma.race.deleteMany();
-  await prisma.circuit.deleteMany();
-  await prisma.season.deleteMany();
-  await prisma.team.deleteMany();
-  await prisma.driver.deleteMany();
+  // await prisma.result.deleteMany();
+  // await prisma.race.deleteMany();
+  // await prisma.circuit.deleteMany();
+  // await prisma.season.deleteMany();
+  // await prisma.team.deleteMany();
+  // await prisma.driver.deleteMany();
 
   await prisma.driver.createMany({
     data: mappedData.drivers,
