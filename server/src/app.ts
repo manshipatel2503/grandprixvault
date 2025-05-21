@@ -9,13 +9,17 @@ import {
 } from "./api/middlewares/error.middleware";
 import { saveAllSeasons } from "./services/ergast.service";
 import { swaggerSpec } from "./config/swagger";
+import { apiLimiter, helmetConfig } from "./security";
 
 dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+app.use(helmetConfig);
 app.use(express.json());
+
+app.use("/api/", apiLimiter);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
