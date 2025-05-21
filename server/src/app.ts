@@ -1,19 +1,23 @@
 // App.ts
 import express from "express";
 import dotenv from "dotenv";
+import swaggerUi from "swagger-ui-express";
 import { raceRoutes, seasonRoutes } from "./api/routes";
 import {
   errorHandler,
   notFoundHandler,
 } from "./api/middlewares/error.middleware";
 import { saveAllSeasons } from "./services/ergast.service";
+import { swaggerSpec } from "./config/swagger";
 
 dotenv.config();
 
 const app = express();
+const port = process.env.PORT || 3000;
 
-// Middleware
 app.use(express.json());
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
