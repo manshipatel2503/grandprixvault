@@ -13,14 +13,15 @@ import { raceYearParamSchema } from "../validators/race.validator";
 export const getRaceWinnersByYear = async (
   req: Request<RaceYearParams>,
   res: Response<RaceWinnersResponse | ErrorResponse>
-) => {
+): Promise<void> => {
   const validation = raceYearParamSchema.safeParse(req.params);
 
   if (!validation.success) {
-    return res.status(400).json({
+    res.status(400).json({
       message: validation.error.errors[0].message,
       statusCode: 400,
     });
+    return;
   }
 
   const year = parseInt(validation.data.year);

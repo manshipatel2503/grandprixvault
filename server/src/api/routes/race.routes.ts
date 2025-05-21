@@ -1,6 +1,10 @@
-import express from "express";
+import express, { Request, Response } from "express";
 import { getRaceWinnersByYear } from "../controllers";
-import { RaceYearParams } from "../../types/api.types";
+import {
+  RaceYearParams,
+  RaceWinnersResponse,
+  ErrorResponse,
+} from "../../types/api.types";
 
 const router = express.Router();
 
@@ -68,6 +72,9 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.get<RaceYearParams>("/:year/winners", getRaceWinnersByYear);
+router.get<RaceYearParams, RaceWinnersResponse | ErrorResponse>(
+  "/:year/winners",
+  getRaceWinnersByYear
+);
 
 export default router;
