@@ -7,6 +7,7 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./api/middlewares/error.middleware";
+import { saveAllSeasons } from "./services/ergast.service";
 
 dotenv.config();
 
@@ -14,6 +15,14 @@ const app = express();
 
 // Middleware
 app.use(express.json());
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+// app.get("/temp", async (req, res) => {
+//   const result = await saveAllSeasons(2005, 2025);
+//   res.json({ data: result });
+// });
 
 // Routes
 app.use("/api/races", raceRoutes);
