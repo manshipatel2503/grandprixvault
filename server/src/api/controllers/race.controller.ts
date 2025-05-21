@@ -5,6 +5,7 @@ import {
   ErrorResponse,
   RaceYearParams,
 } from "../../types/api.types";
+import { raceYearParamSchema } from "../validators/race.validator";
 
 /**
  * Controller for handling race-related requests
@@ -12,8 +13,17 @@ import {
 export const getRaceWinnersByYear = async (
   req: Request<RaceYearParams>,
   res: Response<RaceWinnersResponse | ErrorResponse>
-): Promise<void> => {
-  const year = parseInt(req.params.year);
+) => {
+  const validation = raceYearParamSchema.safeParse(req.params);
+
+  if (!validation.success) {
+    return res.status(400).json({
+      message: validation.error.errors[0].message,
+      statusCode: 400,
+    });
+  }
+
+  const year = parseInt(validation.data.year);
 
   if (isNaN(year)) {
     res.status(400).json({
