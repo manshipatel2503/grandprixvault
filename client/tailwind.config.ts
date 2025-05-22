@@ -1,8 +1,19 @@
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+import type { Config } from 'tailwindcss';
+import { designTokens } from './src/styles/tokens/config';
+
+const config: Config = {
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
   theme: {
-    extend: {},
+    extend: {
+      colors: designTokens.colors,
+      spacing: designTokens.spacing,
+      fontSize: designTokens.fontSize,
+      fontFamily: designTokens.fontFamily,
+      fontWeight: designTokens.fontWeight,
+      lineHeight: designTokens.lineHeight,
+    },
   },
   plugins: [],
 };
+
+export default config;
