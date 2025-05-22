@@ -2,8 +2,7 @@ import { mapErgastData } from "../mapper/ergast.mapper";
 import { RaceTable, StandingsTable } from "../types";
 import { fetchDriverStandings, fetchRaceResults, getSeasons } from "../utils";
 import prisma from "../libs/prisma";
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay } from "../utils/common-utils";
 
 export const fetchSeasonData = async (
   year: number
@@ -13,7 +12,6 @@ export const fetchSeasonData = async (
 }> => {
   const driverStandingsData = await fetchDriverStandings(year);
   console.log("fetching data of year", year);
-  // Add your desired delay here (e.g., 1000ms = 1 second)
 
   const raceResultsData = await fetchRaceResults(year);
 
@@ -46,13 +44,8 @@ export const saveAllSeasons = async (
     }
   }
 
+  await deleteAllData();
   const mappedData = mapErgastData(allDriverStandings, allRaceResults);
-  // await prisma.result.deleteMany();
-  // await prisma.race.deleteMany();
-  // await prisma.circuit.deleteMany();
-  // await prisma.season.deleteMany();
-  // await prisma.team.deleteMany();
-  // await prisma.driver.deleteMany();
 
   await prisma.driver.createMany({
     data: mappedData.drivers,
@@ -66,19 +59,10 @@ export const saveAllSeasons = async (
     data: mappedData.circuits,
     skipDuplicates: true,
   });
-
-  for (const season of mappedData.seasons) {
-    await prisma.season.upsert({
-      where: { year: season.year },
-      create: season,
-      update: {
-        champion_id: season.champion_id,
-        champion_points: season.champion_points,
-        champion_wins: season.champion_wins,
-        team_id: season.team_id,
-      },
-    });
-  }
+  await prisma.season.createMany({
+    data: mappedData.seasons,
+    skipDuplicates: true,
+  });
 
   await prisma.race.createMany({
     data: mappedData.races,
@@ -99,4 +83,13 @@ export const saveAllSeasons = async (
     years: mappedData.seasons.map((s) => s.year),
     message: "Seasons data successfully saved to the database.",
   };
+};
+
+export const deleteAllData = async () => {
+  await prisma.result.deleteMany();
+  await prisma.race.deleteMany();
+  await prisma.circuit.deleteMany();
+  await prisma.season.deleteMany();
+  await prisma.team.deleteMany();
+  await prisma.driver.deleteMany();
 };

@@ -1,9 +1,13 @@
 import prisma from "../libs/prisma";
 import { RaceWinner } from "../types";
+import { getCachedData, setCachedData } from "./cache.service";
 
 export const getRaceWinnersByYearService = async (
   year: number
 ): Promise<RaceWinner[]> => {
+  const cacheKey = `race-winners-${year}`;
+  const cached = await getCachedData(cacheKey);
+
   const races = await prisma.race.findMany({
     where: {
       season: {
@@ -24,7 +28,7 @@ export const getRaceWinnersByYearService = async (
     },
   });
 
-  return races
+  const winners = races
     .map((race) => {
       const winner = race.results[0];
       if (!winner?.driver || !winner?.team) return null;
@@ -49,4 +53,6 @@ export const getRaceWinnersByYearService = async (
       };
     })
     .filter((item): item is RaceWinner => item !== null);
+  await setCachedData(cacheKey, winners);
+  return winners;
 };

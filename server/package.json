@@ -8,7 +8,8 @@
     "serve": "node build/server.js",
     "build": "npm run clean && npm run build-ts",
     "clean": "rimraf ./build",
-    "build-ts": "tsc"
+    "build-ts": "tsc",
+    "seed": "ts-node scripts/seed.ts"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
+    "redis": "^5.1.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",
     "zod": "^3.25.17"
