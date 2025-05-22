@@ -7,6 +7,9 @@ export const getRaceWinnersByYearService = async (
 ): Promise<RaceWinner[]> => {
   const cacheKey = `race-winners-${year}`;
   const cached = await getCachedData(cacheKey);
+  if (cached) {
+    return cached;
+  }
 
   const races = await prisma.race.findMany({
     where: {
