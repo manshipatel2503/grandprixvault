@@ -3,6 +3,7 @@ import { RaceTable, StandingsTable } from "../types";
 import { fetchDriverStandings, fetchRaceResults, getSeasons } from "../utils";
 import prisma from "../libs/prisma";
 import { delay } from "../utils/common-utils";
+import logger from "../config/logger";
 
 export const fetchSeasonData = async (
   year: number
@@ -11,7 +12,7 @@ export const fetchSeasonData = async (
   raceResultsData: RaceTable;
 }> => {
   const driverStandingsData = await fetchDriverStandings(year);
-  console.log("fetching data of year", year);
+  logger.info("Fetching data for year", { year });
 
   const raceResultsData = await fetchRaceResults(year);
 
@@ -25,7 +26,7 @@ export const saveAllSeasons = async (
   fromYear: number,
   toYear: number
 ): Promise<{}> => {
-  console.log("from", fromYear, "to", toYear);
+  logger.info("Starting data import", { fromYear, toYear });
   const seasons = await getSeasons(fromYear, toYear);
 
   const allDriverStandings = [];
@@ -40,7 +41,7 @@ export const saveAllSeasons = async (
       allRaceResults.push(raceResultsData);
       await delay(3000);
     } catch (error) {
-      console.error(`Failed to save data for season ${year}:`, error);
+      logger.error("Failed to save data for season", { year, error });
     }
   }
 
@@ -71,6 +72,15 @@ export const saveAllSeasons = async (
   await prisma.result.createMany({
     data: mappedData.raceResults,
     skipDuplicates: true,
+  });
+
+  logger.info("Data import completed", {
+    totalSeasons: mappedData.seasons.length,
+    totalDrivers: mappedData.drivers.length,
+    totalTeams: mappedData.teams.length,
+    totalCircuits: mappedData.circuits.length,
+    totalRaces: mappedData.races.length,
+    totalResults: mappedData.raceResults.length,
   });
 
   return {

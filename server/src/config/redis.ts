@@ -1,4 +1,5 @@
 import { createClient } from "redis";
+import logger from "./logger";
 
 let redisClient: ReturnType<typeof createClient> | null = null;
 let isConnecting = false;
@@ -12,7 +13,7 @@ export const getRedisClient = () => {
       socket: {
         reconnectStrategy: (retries) => {
           if (retries > MAX_RECONNECT_ATTEMPTS) {
-            console.error("Max Redis reconnection attempts reached");
+            logger.error("Max Redis reconnection attempts reached");
             return new Error("Max reconnection attempts reached");
           }
           return Math.min(retries * 100, 3000);
@@ -21,18 +22,20 @@ export const getRedisClient = () => {
     });
 
     redisClient.on("error", (err) => {
-      console.error("Redis client error:", err);
+      logger.error("Redis client error", { error: err });
       connectionAttempts++;
 
       if (connectionAttempts >= MAX_RECONNECT_ATTEMPTS) {
-        console.error("Redis connection failed after max attempts");
+        logger.error("Redis connection failed after max attempts", {
+          attempts: connectionAttempts,
+        });
         redisClient = null;
         isConnecting = false;
       }
     });
 
     redisClient.on("connect", () => {
-      console.log("Redis connected successfully");
+      logger.info("Redis connected successfully");
       connectionAttempts = 0;
       isConnecting = false;
     });
@@ -42,11 +45,11 @@ export const getRedisClient = () => {
       redisClient
         .connect()
         .then(() => {
-          console.log("Redis connected");
+          logger.info("Redis connected");
           isConnecting = false;
         })
         .catch((err) => {
-          console.error("Redis connect error:", err);
+          logger.error("Redis connect error", { error: err });
           isConnecting = false;
           redisClient = null;
         });

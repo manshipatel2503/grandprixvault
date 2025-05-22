@@ -1,4 +1,5 @@
 import { getRedisClient } from "../config/redis";
+import logger from "../config/logger";
 
 export async function getCachedData(key: string) {
   const redis = getRedisClient();
@@ -6,7 +7,7 @@ export async function getCachedData(key: string) {
     const cached = await redis.get(key);
     return cached ? JSON.parse(cached) : null;
   } catch (err) {
-    console.error("Redis read error:", err);
+    logger.error("Redis read error", { error: err, key });
     return null;
   }
 }
@@ -16,6 +17,6 @@ export async function setCachedData(key: string, data: any, ttl = 3600) {
   try {
     await redis.setEx(key, ttl, JSON.stringify(data));
   } catch (err) {
-    console.error("Redis write error:", err);
+    logger.error("Redis write error", { error: err, key });
   }
 }
