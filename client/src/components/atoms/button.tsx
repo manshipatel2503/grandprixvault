@@ -2,8 +2,9 @@ interface ButtonProps {
   children: React.ReactNode;
   variant?: 'primary' | 'secondary' | 'accent' | 'destructive';
   size?: 'sm' | 'md' | 'lg';
-  onClick?: () => void;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
   className?: string;
+  disabled?: boolean;
 }
 
 export const Button = ({
@@ -12,6 +13,7 @@ export const Button = ({
   size = 'md',
   onClick,
   className = '',
+  disabled = false,
 }: ButtonProps) => {
   const baseStyles =
     'inline-flex items-center justify-center font-medium rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
@@ -34,8 +36,12 @@ export const Button = ({
 
   return (
     <button
-      onClick={onClick}
-      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${className}`}
+      type="button"
+      disabled={disabled}
+      onClick={disabled ? undefined : onClick}
+      className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${
+        disabled ? 'opacity-50 cursor-not-allowed' : ''
+      } ${className}`}
     >
       {children}
     </button>

@@ -1,7 +1,8 @@
+import { fontFamily } from 'tailwindcss/defaultTheme';
+
 export const typography = {
   fontFamily: {
-    sans: ['Inter', 'system-ui', 'sans-serif'],
-    mono: ['JetBrains Mono', 'monospace'],
+    sans: ['Inter', ...fontFamily.sans],
   },
 
   fontSize: {
