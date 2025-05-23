@@ -1,14 +1,41 @@
+import { fontFamily } from 'tailwindcss/defaultTheme';
+
 export const designTokens = {
   colors: {
     // F1 Brand colors
     f1: {
-      red: '#E10600',
+      red: '#E11600',
+      redDark: '#A20000',
+      redLight: '#FFDAD6',
       black: '#15151E',
+      white: '#FFFFFF',
       gray: '#38383f',
+      grayLight: '#DADADA',
       silver: '#F0F0F0',
       carbon: '#1F1F27',
       yellow: '#FFBE00',
+      yellowLight: '#FFF3CC',
     },
+
+    gray: {
+      light: '#D1D5DB',
+      default: '#6B7280',
+      dark: '#374151',
+      muted: '#9CA3AF',
+    },
+    black: {
+      light: '#A3A3A3',
+      default: '#333333',
+      dark: '#1A1A1A',
+      muted: '#4B4B4B',
+    },
+    white: {
+      light: '#FFFFFF',
+      default: '#F5F5F5',
+      dark: '#E5E5E5',
+      muted: '#CCCCCC',
+    },
+
     // Interface colors
     interface: {
       background: '#FFFFFF',
@@ -80,8 +107,7 @@ export const designTokens = {
     '5xl': 'var(--font-size-5xl)',
   },
   fontFamily: {
-    sans: 'var(--font-family-sans)',
-    mono: 'var(--font-family-mono)',
+    sans: ['Inter', ...fontFamily.sans],
   },
   fontWeight: {
     thin: 'var(--font-weight-thin)',

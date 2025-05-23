@@ -1,4 +1,4 @@
-import { ChampionCard } from '../components/molecules/championCard';
+import { ChampionCard } from '../components/molecules/champion-card';
 
 export const Champions = () => {
   return (
