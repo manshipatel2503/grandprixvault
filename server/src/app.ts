@@ -2,6 +2,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
+import cors from "cors";
 import { raceRoutes, seasonRoutes } from "./api/routes";
 import {
   errorHandler,
@@ -16,7 +17,16 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Apply helmet security middleware
+const corsOptions = {
+  origin: ["http://localhost:4300", "http://127.0.0.1:4300"],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+  optionsSuccessStatus: 200,
+};
+
+app.use(cors(corsOptions));
+
 helmetConfig.forEach((middleware) => app.use(middleware));
 
 app.use(express.json());
@@ -34,11 +44,9 @@ app.get("/temp", async (req, res) => {
   res.json({ data: result });
 });
 
-// API routes
 app.use("/api/races", raceRoutes);
 app.use("/api/seasons", seasonRoutes);
 
-// Error handling
 app.use(notFoundHandler);
 app.use(errorHandler);
 
