@@ -1,10 +1,11 @@
 import { ChampionCard } from '../components/molecules/champion-card';
+import Header from '../components/molecules/header';
 
 export const Champions = () => {
   return (
-    <div>
-      Hello champions
+    <>
+      <Header />
       <ChampionCard />
-    </div>
+    </>
   );
 };
