@@ -4,6 +4,7 @@ import {
   RaceWinnersResponse,
   ErrorResponse,
   RaceYearParams,
+  SuccessResponse,
 } from "../../types/api.types";
 import { raceYearParamSchema } from "../validators/race.validator";
 import { BadRequestError, NotFoundError } from "../../utils/errors/AppError";
@@ -15,7 +16,7 @@ import { asyncHandler } from "../middlewares/error.middleware";
 export const getRaceWinnersByYear = asyncHandler(
   async (
     req: Request<RaceYearParams>,
-    res: Response<RaceWinnersResponse | ErrorResponse>
+    res: Response<SuccessResponse<RaceWinnersResponse> | ErrorResponse>
   ): Promise<void> => {
     const validation = raceYearParamSchema.safeParse(req.params);
 
@@ -36,8 +37,11 @@ export const getRaceWinnersByYear = asyncHandler(
     }
 
     res.json({
-      year,
-      winners,
+      success: true,
+      data: {
+        year,
+        winners,
+      },
     });
   }
 );

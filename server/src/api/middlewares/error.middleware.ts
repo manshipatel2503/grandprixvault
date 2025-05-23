@@ -25,6 +25,7 @@ export const errorHandler: ErrorRequestHandler = (
 
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
+      success: false,
       message: err.message,
       statusCode: err.statusCode,
     });
@@ -34,6 +35,7 @@ export const errorHandler: ErrorRequestHandler = (
   if (err.name === "ZodError") {
     const zodError = new BadRequestError("Validation Error");
     res.status(zodError.statusCode).json({
+      success: false,
       message: zodError.message,
       statusCode: zodError.statusCode,
       errors: err.message,
@@ -44,6 +46,7 @@ export const errorHandler: ErrorRequestHandler = (
   if (err.name === "PrismaClientKnownRequestError") {
     const dbError = new BadRequestError("Database Error");
     res.status(dbError.statusCode).json({
+      success: false,
       message: dbError.message,
       statusCode: dbError.statusCode,
     });
@@ -52,6 +55,7 @@ export const errorHandler: ErrorRequestHandler = (
 
   const serverError = new InternalServerError();
   res.status(serverError.statusCode).json({
+    success: false,
     message: serverError.message,
     statusCode: serverError.statusCode,
   });
@@ -65,6 +69,7 @@ export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
 
   const notFoundError = new AppError("Route not found", 404);
   res.status(notFoundError.statusCode).json({
+    success: false,
     message: notFoundError.message,
     statusCode: notFoundError.statusCode,
   });

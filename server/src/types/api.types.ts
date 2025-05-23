@@ -41,11 +41,13 @@ export interface SeasonChampion {
   wins: number;
 }
 
-export interface SeasonChampionsResponse {
-  champions: SeasonChampion[];
+export interface SuccessResponse<T> {
+  success: true;
+  data: T;
 }
 
 export interface ErrorResponse {
+  success: false;
   message: string;
   statusCode?: number;
   errors?: string | string[];
