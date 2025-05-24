@@ -5,6 +5,32 @@ const router = express.Router();
 
 /**
  * @swagger
+ * components:
+ *   schemas:
+ *     SeasonChampion:
+ *       type: object
+ *       properties:
+ *         year:
+ *           type: number
+ *         driverId:
+ *           type: string
+ *         driverName:
+ *           type: string
+ *         driverUrl:
+ *           type: string
+ *         driverNationality:
+ *           type: string
+ *         constructorId:
+ *           type: string
+ *         constructorName:
+ *           type: string
+ *         constructorUrl:
+ *           type: string
+ *         points:
+ *           type: number
+ *         wins:
+ *           type: number
+ *
  * /api/seasons/champions:
  *   get:
  *     summary: Get all season champions
@@ -17,33 +43,25 @@ const router = express.Router();
  *             schema:
  *               type: object
  *               properties:
- *                 champions:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
  *                   type: array
  *                   items:
- *                     type: object
- *                     properties:
- *                       year:
- *                         type: number
- *                       driverId:
- *                         type: string
- *                       driverName:
- *                         type: string
- *                       driverUrl:
- *                         type: string
- *                       driverNationality:
- *                         type: string
- *                       constructorId:
- *                         type: string
- *                       constructorName:
- *                         type: string
- *                       constructorUrl:
- *                         type: string
- *                       points:
- *                         type: number
- *                       wins:
- *                         type: number
+ *                     $ref: '#/components/schemas/SeasonChampion'
+ *       404:
+ *         description: No season champions found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  *       500:
  *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get("/champions", getAllSeasonChampions);
 

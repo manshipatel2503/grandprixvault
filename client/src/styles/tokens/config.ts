@@ -4,8 +4,8 @@ export const designTokens = {
   colors: {
     // F1 Brand colors
     f1: {
-      red: '#E11600',
-      redDark: '#A20000',
+      red: '#dc2626',
+      redDark: '#b91c1c',
       redLight: '#FFDAD6',
       black: '#15151E',
       white: '#FFFFFF',

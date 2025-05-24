@@ -19,19 +19,34 @@ export interface RaceWinner {
   circuit: Circuit;
 }
 
+export interface RaceWinnersResponse {
+  year: number;
+  winners: RaceWinner[];
+}
+
 export interface SeasonChampion {
   year: number;
   driverId: string;
   driverName: string;
+  driverUrl?: string;
+  driverNationality: string;
   constructorId: string;
   constructorName: string;
+  constructorUrl?: string;
   points: number;
   wins: number;
-  podiums: number;
 }
 
-export interface ApiError {
-  message: string;
-  status: number;
-  details?: unknown;
+export interface SuccessResponse<T> {
+  success: true;
+  data: T;
 }
+
+export interface ErrorResponse {
+  success: false;
+  message: string;
+  statusCode?: number;
+  errors?: string | string[];
+}
+
+export type ApiResponse<T> = SuccessResponse<T> | ErrorResponse;

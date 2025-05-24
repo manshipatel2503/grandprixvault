@@ -1,12 +1,14 @@
 import api from './api';
-import type { RaceWinner, SeasonChampion } from '../types/api';
+import type { RaceWinnersResponse, SeasonChampion, SuccessResponse } from '../types/api';
 
 export async function getSeasonChampions(): Promise<SeasonChampion[]> {
-  const response = await api.get<SeasonChampion[]>('/api/seasons/champions');
-  return response.data;
+  const response = await api.get<SuccessResponse<SeasonChampion[]>>('/api/seasons/champions');
+  return response.data.data;
 }
 
-export async function getRaceWinnersByYear(year: number): Promise<RaceWinner[]> {
-  const response = await api.get<RaceWinner[]>(`/api/races/${year}/winners`);
-  return response.data;
+export async function getRaceWinnersByYear(year: number): Promise<RaceWinnersResponse> {
+  const response = await api.get<SuccessResponse<RaceWinnersResponse>>(
+    `/api/races/${year}/winners`
+  );
+  return response.data.data;
 }
