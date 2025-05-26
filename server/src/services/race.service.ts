@@ -41,6 +41,7 @@ export const getRaceWinnersByYearService = async (
         driverName: `${winner.driver.given_name} ${winner.driver.family_name}`,
         constructorId: winner.team.id,
         constructorName: winner.team.name,
+        constructorUrl: winner.team.url,
         raceName: race.name,
         raceDate: race.date.toISOString(),
         position: winner.position,
@@ -52,6 +53,7 @@ export const getRaceWinnersByYearService = async (
           city: race.circuit.city,
           latitude: race.circuit.latitude,
           longitude: race.circuit.longitude,
+          url: race.circuit.url,
         },
       };
     })

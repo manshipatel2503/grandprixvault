@@ -20,3 +20,20 @@ export async function setCachedData(key: string, data: any, ttl = 3600) {
     logger.error("Redis write error", { error: err, key });
   }
 }
+
+export async function clearCache(pattern: string = "*") {
+  const redis = getRedisClient();
+  try {
+    const keys = await redis.keys(pattern);
+    if (keys.length > 0) {
+      await redis.del(keys);
+      logger.info(
+        `Cleared ${keys.length} cache keys matching pattern: ${pattern}`
+      );
+    }
+    return keys.length;
+  } catch (err) {
+    logger.error("Redis clear cache error", { error: err, pattern });
+    throw err;
+  }
+}
