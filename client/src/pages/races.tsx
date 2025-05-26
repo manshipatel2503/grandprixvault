@@ -4,7 +4,7 @@ import { getRaceWinnersByYear } from '../services/f1.service';
 import { DataTable, type TableColumn } from '../components/organisms/data-table';
 import type { Circuit, RaceWinner, SeasonChampion } from '../types/api';
 import Header from '../components/molecules/header';
-import { Trophy, Flag } from 'lucide-react';
+import { Trophy, Flag, ExternalLink } from 'lucide-react';
 import { SearchBox } from '../components/molecules/search-box';
 import { Typography } from '../components/atoms/typography';
 import { useState, useMemo } from 'react';
@@ -57,13 +57,43 @@ export const Races = () => {
         </span>
       ),
     },
-    { key: 'constructorName', label: 'Constructor', sortable: true },
+    {
+      key: 'constructorName',
+      label: 'Constructor',
+      sortable: true,
+      render: (_, row) => (
+        <div
+          className="flex items-center gap-1.5 group cursor-pointer hover:text-primary transition-colors"
+          onClick={(e) => {
+            e.stopPropagation();
+            window.open(row.constructorUrl, '_blank');
+          }}
+        >
+          <span>{row.constructorName}</span>
+          <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+        </div>
+      ),
+    },
     { key: 'points', label: 'Points', sortable: true },
     {
       key: 'circuit',
       label: 'Circuit',
       sortable: true,
-      render: (circuit) => (circuit as Circuit).name,
+      render: (circuit) => {
+        const circuitData = circuit as Circuit;
+        return (
+          <div
+            className="flex items-center gap-1.5 group cursor-pointer hover:text-primary transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(circuitData.url, '_blank');
+            }}
+          >
+            <span>{circuitData.name}</span>
+            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          </div>
+        );
+      },
       sortBy: (row) => row.circuit.name,
     },
     {

@@ -5,6 +5,7 @@ export interface Circuit {
   city: string;
   latitude: number;
   longitude: number;
+  url: string;
 }
 
 export interface RaceWinner {
@@ -12,6 +13,7 @@ export interface RaceWinner {
   driverName: string;
   constructorId: string;
   constructorName: string;
+  constructorUrl: string;
   raceName: string;
   raceDate: string;
   position: number;

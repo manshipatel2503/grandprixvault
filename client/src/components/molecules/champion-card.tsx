@@ -1,4 +1,4 @@
-import { Calendar, Trophy, Flag, Building2 } from 'lucide-react';
+import { Calendar, Trophy, Flag, Building2, ExternalLink } from 'lucide-react';
 import { Typography } from '../atoms/typography';
 import type { SeasonChampion } from '../../types/api';
 
@@ -7,6 +7,13 @@ interface ChampionCardProps extends SeasonChampion {
 }
 
 export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
+  const handleConstructorClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (champion.constructorUrl) {
+      window.open(champion.constructorUrl, '_blank');
+    }
+  };
+
   return (
     <div
       className="bg-card rounded-xl shadow-lg hover:shadow-xl overflow-hidden border border-border cursor-pointer transition-transform hover:scale-105"
@@ -25,9 +32,20 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
       </div>
 
       <div className="p-6 space-y-4">
-        <Typography variant="h4" className="text-foreground">
-          {champion.driverName}
-        </Typography>
+        <div className="flex items-center gap-2">
+          <Typography variant="h4" className="text-foreground">
+            {champion.driverName}
+          </Typography>
+          {champion.driverUrl && (
+            <ExternalLink
+              className="h-4 w-4 text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open(champion.driverUrl, '_blank');
+              }}
+            />
+          )}
+        </div>
 
         <div className="grid grid-cols-1 gap-3">
           <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
@@ -44,19 +62,30 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
             <Typography variant="small" className="text-muted-foreground">
               Nationality:
             </Typography>
-            <Typography variant="body" className="font-medium text-foreground">
+            <Typography variant="small" className="font-medium text-foreground">
               {champion.driverNationality}
             </Typography>
           </div>
 
-          <div className="flex items-center space-x-3 p-3 border border-border rounded-lg">
+          <div
+            className="flex items-center space-x-3 p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+            onClick={handleConstructorClick}
+          >
             <Building2 className="h-4 w-4 text-muted-foreground" />
             <Typography variant="small" className="text-muted-foreground">
               Constructor:
             </Typography>
-            <Typography variant="body" className="font-medium text-foreground">
-              {champion.constructorName}
-            </Typography>
+            <div className="flex items-center gap-1.5 group">
+              <Typography
+                variant="small"
+                className="font-medium text-foreground group-hover:text-primary transition-colors"
+              >
+                {champion.constructorName}
+              </Typography>
+              {champion.constructorUrl && (
+                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              )}
+            </div>
           </div>
         </div>
       </div>
