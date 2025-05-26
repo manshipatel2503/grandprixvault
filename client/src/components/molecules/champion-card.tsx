@@ -5,7 +5,7 @@ import type { SeasonChampion } from '../../types/api';
 export const ChampionCard = (champion: SeasonChampion) => {
   return (
     <div className="bg-interface-card rounded-xl shadow-lg hover:shadow-xl overflow-hidden border border-f1-grayDark">
-      <div className="bg-gradient-to-r to-f1-redDark from-f1-red px-6 py-4">
+      <div className="bg-gradient-to-r to-f1-carbon from-f1-gray px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Calendar className="h-5 w-5 text-f1-white" />

@@ -3,6 +3,7 @@ import { ChampionCard } from '../components/molecules/champion-card';
 import Header from '../components/molecules/header';
 import { getSeasonChampions } from '../services/f1.service';
 import type { SeasonChampion } from '../types/api';
+import { SearchBox } from '../components/molecules/search-box';
 
 export const Champions = () => {
   const {
@@ -40,6 +41,9 @@ export const Champions = () => {
   return (
     <>
       <Header />
+      <div className="flex justify-center p-10">
+        <SearchBox value="" onChange={() => console.log('srearch chanegd')} />
+      </div>
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
           {champions.map((champion: SeasonChampion) => (
