@@ -13,6 +13,7 @@ export const designTokens = {
       carbon: 'var(--color-brand-carbon)',
       yellow: 'var(--color-brand-yellow)',
       yellowLight: 'var(--color-brand-yellow-light)',
+      highLight: 'var(--color-brand-highlight)',
     },
 
     // Interface colors

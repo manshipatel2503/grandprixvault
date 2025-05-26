@@ -38,7 +38,7 @@ export const Footer = () => {
 
         <div className="border-t border-white/20 mt-8 pt-4">
           <Typography variant="muted" className="text-center text-white/80">
-            © 2024 F1 World Champions Project
+            © 2025 F1 World Champions Project
           </Typography>
         </div>
       </div>

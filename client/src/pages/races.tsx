@@ -41,7 +41,6 @@ export const Races = () => {
       );
     });
   }, [raceData?.winners, searchQuery]);
-
   const columns: TableColumn<RaceWinner, keyof RaceWinner>[] = [
     { key: 'raceName', label: 'Race', sortable: true },
     {
@@ -144,6 +143,11 @@ export const Races = () => {
               keyField="raceName"
               isLoading={isLoading}
               error={error ? new Error(String(error)) : undefined}
+              rowClassName={(row: RaceWinner) =>
+                selectedChampion && row.driverId === selectedChampion.driverId
+                  ? 'bg-brand-yellowLight font-bold text-brand-highLight'
+                  : ''
+              }
             />
           )}
         </div>

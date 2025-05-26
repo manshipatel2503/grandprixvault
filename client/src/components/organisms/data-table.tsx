@@ -17,6 +17,7 @@ interface DataTableProps<T> {
   keyField: keyof T;
   isLoading?: boolean;
   error?: Error | null;
+  rowClassName?: (row: T) => string;
 }
 
 export const DataTable = <T extends object>({
@@ -25,6 +26,7 @@ export const DataTable = <T extends object>({
   keyField,
   isLoading,
   error,
+  rowClassName,
 }: DataTableProps<T>) => {
   const [sortField, setSortField] = useState<keyof T | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>(null);
@@ -84,7 +86,7 @@ export const DataTable = <T extends object>({
             {columns.map((col) => (
               <th
                 key={String(col.key)}
-                className={`px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider border-b border-border ${
+                className={`px-6 py-3 text-left text-xs font-dark text-muted-foreground uppercase tracking-wider border-b border-border ${
                   col.sortable ? 'cursor-pointer hover:bg-muted/80' : ''
                 }`}
                 onClick={col.sortable ? () => handleSort(col.key) : undefined}
@@ -126,7 +128,9 @@ export const DataTable = <T extends object>({
           {sortedData.map((row) => (
             <tr
               key={String(row[keyField])}
-              className="hover:bg-muted/50 transition-colors duration-150 border-b border-border last:border-b-0"
+              className={`hover:bg-muted/50 transition-colors duration-150 border-b border-border last:border-b-0 ${
+                rowClassName ? rowClassName(row) : ''
+              }`}
             >
               {columns.map((col) => (
                 <td key={String(col.key)} className="px-6 py-4 whitespace-nowrap text-sm ">

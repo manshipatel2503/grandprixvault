@@ -8,7 +8,8 @@
   --color-brand-silver: #f0f0f0;
   --color-brand-carbon: #1f1f27;
   --color-brand-yellow: #ffbe00;
-  --color-brand-yellow-light: #fff3cc;
+  --color-brand-yellow-light: #f9e5aa6e;
+  --color-brand-highlight: #713f12;
 
   /* Light Theme Colors */
   --color-background: #ffffff;
@@ -165,4 +166,9 @@
   --color-sidebar-accent-foreground: #f0f0f0;
   --color-sidebar-border: #2a2a2a;
   --color-sidebar-ring: var(--color-brand-red);
+
+  /* Champion Row Colors - Dark Theme */
+  --color-champion-gradient-start: rgba(255, 190, 0, 0.1);
+  --color-champion-gradient-end: rgba(255, 190, 0, 0.05);
+  --color-champion-border: var(--color-brand-yellow);
 }
