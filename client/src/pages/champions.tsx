@@ -6,8 +6,11 @@ import type { SeasonChampion } from '../types/api';
 import { SearchBox } from '../components/molecules/search-box';
 import { Layout } from '../components/organisms/layout';
 import { Typography } from '../components/atoms/typography';
+import { useState, useMemo } from 'react';
 
 export const Champions = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+
   const {
     data: champions = [],
     error,
@@ -17,6 +20,20 @@ export const Champions = () => {
     queryFn: getSeasonChampions,
     staleTime: 1000 * 60 * 60 * 2,
   });
+
+  const filteredChampions = useMemo(() => {
+    if (!searchTerm.trim()) return champions;
+
+    const searchLower = searchTerm.toLowerCase();
+    return champions.filter((champion) => {
+      return (
+        champion.driverName.toLowerCase().includes(searchLower) ||
+        champion.driverNationality.toLowerCase().includes(searchLower) ||
+        champion.constructorName.toLowerCase().includes(searchLower) ||
+        champion.year.toString().includes(searchLower)
+      );
+    });
+  }, [champions, searchTerm]);
 
   if (isLoading) {
     return (
@@ -55,19 +72,25 @@ export const Champions = () => {
       {/* Search Bar */}
       <div className="max-w-xl mx-auto mb-8">
         <SearchBox
-          value=""
-          onChange={(value) => console.log('search changed', value)}
+          value={searchTerm}
+          onChange={setSearchTerm}
           placeholder="Search champions, teams, or years..."
           className="w-full"
         />
       </div>
 
       <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {champions.map((champion: SeasonChampion) => (
-            <ChampionCard key={`${champion.year}-${champion.driverName}`} {...champion} />
-          ))}
-        </div>
+        {filteredChampions.length === 0 ? (
+          <div className="text-center text-muted-foreground">
+            No champions found matching your search.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {filteredChampions.map((champion: SeasonChampion) => (
+              <ChampionCard key={`${champion.year}-${champion.driverName}`} {...champion} />
+            ))}
+          </div>
+        )}
       </div>
     </Layout>
   );
