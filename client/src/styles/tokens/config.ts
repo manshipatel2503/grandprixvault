@@ -2,74 +2,53 @@ import { fontFamily } from 'tailwindcss/defaultTheme';
 
 export const designTokens = {
   colors: {
-    // F1 Brand colors
-    f1: {
-      red: '#dc2626',
-      redDark: '#b91c1c',
-      redLight: '#FFDAD6',
-      black: '#15151E',
-      white: '#FFFFFF',
-      gray: '#38383f',
-      grayLight: '#DADADA',
-      silver: '#F0F0F0',
-      carbon: '#1F1F27',
-      yellow: '#FFBE00',
-      yellowLight: '#FFF3CC',
-    },
-
-    gray: {
-      light: '#D1D5DB',
-      default: '#6B7280',
-      dark: '#374151',
-      muted: '#9CA3AF',
-    },
-    black: {
-      light: '#A3A3A3',
-      default: '#333333',
-      dark: '#1A1A1A',
-      muted: '#4B4B4B',
-    },
-    white: {
-      light: '#FFFFFF',
-      default: '#F5F5F5',
-      dark: '#E5E5E5',
-      muted: '#CCCCCC',
+    // Brand colors
+    brand: {
+      red: 'var(--color-brand-red)',
+      redDark: 'var(--color-brand-red-dark)',
+      redLight: 'var(--color-brand-red-light)',
+      black: 'var(--color-brand-black)',
+      gray: 'var(--color-brand-gray)',
+      silver: 'var(--color-brand-silver)',
+      carbon: 'var(--color-brand-carbon)',
+      yellow: 'var(--color-brand-yellow)',
+      yellowLight: 'var(--color-brand-yellow-light)',
     },
 
     // Interface colors
-    interface: {
-      background: '#FFFFFF',
-      foreground: '#0A0A0A',
-      card: '#FFFFFF',
-      cardForeground: '#0A0A0A',
-      popover: '#FFFFFF',
-      popoverForeground: '#0A0A0A',
-      primary: '#E10600',
-      primaryForeground: '#FFFFFF',
-      secondary: '#1A1A1A',
-      secondaryForeground: '#F0F0F0',
-      muted: '#F5F5F5',
-      mutedForeground: '#666666',
-      accent: '#404040',
-      accentForeground: '#F0F0F0',
-      destructive: '#FF4D4D',
-      destructiveForeground: '#FFFFFF',
-      border: '#E5E5E5',
-      input: '#E5E5E5',
-      ring: '#0A0A0A',
-    },
-    // Sidebar specific colors
+    background: 'var(--color-background)',
+    foreground: 'var(--color-foreground)',
+    card: 'var(--color-card)',
+    cardForeground: 'var(--color-card-foreground)',
+    popover: 'var(--color-popover)',
+    popoverForeground: 'var(--color-popover-foreground)',
+    primary: 'var(--color-primary)',
+    primaryForeground: 'var(--color-primary-foreground)',
+    secondary: 'var(--color-secondary)',
+    secondaryForeground: 'var(--color-secondary-foreground)',
+    muted: 'var(--color-muted)',
+    mutedForeground: 'var(--color-muted-foreground)',
+    accent: 'var(--color-accent)',
+    accentForeground: 'var(--color-accent-foreground)',
+    destructive: 'var(--color-destructive)',
+    destructiveForeground: 'var(--color-destructive-foreground)',
+    border: 'var(--color-border)',
+    input: 'var(--color-input)',
+    ring: 'var(--color-ring)',
+
+    // Sidebar colors
     sidebar: {
-      background: '#1A1A1A',
-      foreground: '#F0F0F0',
-      primary: '#E10600',
-      primaryForeground: '#FFFFFF',
-      accent: '#292929',
-      accentForeground: '#F0F0F0',
-      border: '#292929',
-      ring: '#E10600',
+      background: 'var(--color-sidebar-background)',
+      foreground: 'var(--color-sidebar-foreground)',
+      primary: 'var(--color-sidebar-primary)',
+      primaryForeground: 'var(--color-sidebar-primary-foreground)',
+      accent: 'var(--color-sidebar-accent)',
+      accentForeground: 'var(--color-sidebar-accent-foreground)',
+      border: 'var(--color-sidebar-border)',
+      ring: 'var(--color-sidebar-ring)',
     },
   },
+
   spacing: {
     px: 'var(--spacing-px)',
     0: 'var(--spacing-0)',
@@ -95,6 +74,7 @@ export const designTokens = {
     56: 'var(--spacing-56)',
     64: 'var(--spacing-64)',
   },
+
   fontSize: {
     xs: 'var(--font-size-xs)',
     sm: 'var(--font-size-sm)',
@@ -106,9 +86,11 @@ export const designTokens = {
     '4xl': 'var(--font-size-4xl)',
     '5xl': 'var(--font-size-5xl)',
   },
+
   fontFamily: {
     sans: ['Inter', ...fontFamily.sans],
   },
+
   fontWeight: {
     thin: 'var(--font-weight-thin)',
     extralight: 'var(--font-weight-extralight)',
@@ -120,6 +102,7 @@ export const designTokens = {
     extrabold: 'var(--font-weight-extrabold)',
     black: 'var(--font-weight-black)',
   },
+
   lineHeight: {
     none: 'var(--line-height-none)',
     tight: 'var(--line-height-tight)',
@@ -127,5 +110,47 @@ export const designTokens = {
     normal: 'var(--line-height-normal)',
     relaxed: 'var(--line-height-relaxed)',
     loose: 'var(--line-height-loose)',
+  },
+
+  letterSpacing: {
+    tighter: 'var(--letter-spacing-tighter)',
+    tight: 'var(--letter-spacing-tight)',
+    normal: 'var(--letter-spacing-normal)',
+    wide: 'var(--letter-spacing-wide)',
+    wider: 'var(--letter-spacing-wider)',
+    widest: 'var(--letter-spacing-widest)',
+  },
+
+  borderRadius: {
+    none: 'var(--radius-none)',
+    sm: 'var(--radius-sm)',
+    base: 'var(--radius-base)',
+    md: 'var(--radius-md)',
+    lg: 'var(--radius-lg)',
+    xl: 'var(--radius-xl)',
+    '2xl': 'var(--radius-2xl)',
+    '3xl': 'var(--radius-3xl)',
+    full: 'var(--radius-full)',
+  },
+
+  boxShadow: {
+    sm: 'var(--shadow-sm)',
+    base: 'var(--shadow-base)',
+    md: 'var(--shadow-md)',
+    lg: 'var(--shadow-lg)',
+    xl: 'var(--shadow-xl)',
+    '2xl': 'var(--shadow-2xl)',
+    inner: 'var(--shadow-inner)',
+    none: 'var(--shadow-none)',
+  },
+
+  zIndex: {
+    0: 'var(--z-0)',
+    10: 'var(--z-10)',
+    20: 'var(--z-20)',
+    30: 'var(--z-30)',
+    40: 'var(--z-40)',
+    50: 'var(--z-50)',
+    auto: 'var(--z-auto)',
   },
 } as const;

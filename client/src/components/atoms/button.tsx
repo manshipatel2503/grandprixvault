@@ -19,13 +19,11 @@ export const Button = ({
     'inline-flex items-center justify-center font-medium rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
 
   const variantStyles = {
-    primary: 'bg-f1-red hover:bg-f1-red/90 text-white focus:ring-f1-red',
-    secondary:
-      'bg-interface-secondary hover:bg-interface-secondary/90 text-f1-silver focus:ring-interface-secondary',
-    accent:
-      'bg-interface-accent hover:bg-interface-accent/90 text-f1-silver focus:ring-interface-accent',
+    primary: 'bg-primary hover:bg-primary/90 text-primary-foreground focus:ring-primary',
+    secondary: 'bg-secondary hover:bg-secondary/90 text-secondary-foreground focus:ring-secondary',
+    accent: 'bg-accent hover:bg-accent/90 text-accent-foreground focus:ring-accent',
     destructive:
-      'bg-interface-destructive hover:bg-interface-destructive/90 text-white focus:ring-interface-destructive',
+      'bg-destructive hover:bg-destructive/90 text-destructive-foreground focus:ring-destructive',
   };
 
   const sizeStyles = {
