@@ -1,13 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { getRaceWinnersByYear } from '../services/f1.service';
 import { DataTable, type TableColumn } from '../components/organisms/data-table';
-import type { Circuit, RaceWinner } from '../types/api';
+import type { Circuit, RaceWinner, SeasonChampion } from '../types/api';
 import Header from '../components/molecules/header';
+import { Trophy, Flag } from 'lucide-react';
+import { SearchBox } from '../components/molecules/search-box';
+import { Typography } from '../components/atoms/typography';
+import { useState, useMemo } from 'react';
+import Loader from '../components/atoms/loader';
 
 export const Races = () => {
   const { year } = useParams<{ year: string }>();
+  const location = useLocation();
+  const selectedChampion = location.state?.selectedChampion as SeasonChampion | undefined;
   const yearNumber = parseInt(year || '2024');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const {
     data: raceData,
@@ -19,9 +27,36 @@ export const Races = () => {
     staleTime: 1000 * 60 * 60 * 2,
   });
 
+  const filteredRaces = useMemo(() => {
+    if (!raceData?.winners) return [];
+    if (!searchQuery.trim()) return raceData.winners;
+
+    const searchLower = searchQuery.toLowerCase();
+    return raceData.winners.filter((race) => {
+      return (
+        race.raceName.toLowerCase().includes(searchLower) ||
+        race.driverName.toLowerCase().includes(searchLower) ||
+        race.constructorName.toLowerCase().includes(searchLower) ||
+        race.circuit.name.toLowerCase().includes(searchLower)
+      );
+    });
+  }, [raceData?.winners, searchQuery]);
+
   const columns: TableColumn<RaceWinner, keyof RaceWinner>[] = [
     { key: 'raceName', label: 'Race', sortable: true },
-    { key: 'driverName', label: 'Winner', sortable: true },
+    {
+      key: 'driverName',
+      label: 'Winner',
+      sortable: true,
+      render: (_, row) => (
+        <span className="flex items-center gap-1">
+          {row.driverName}
+          {row.driverId === selectedChampion?.driverId && (
+            <Trophy className="w-4 h-4 text-yellow-500" />
+          )}
+        </span>
+      ),
+    },
     { key: 'constructorName', label: 'Constructor', sortable: true },
     { key: 'points', label: 'Points', sortable: true },
     {
@@ -44,14 +79,44 @@ export const Races = () => {
     <>
       <Header />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-6">Race Winners {yearNumber}</h1>
-        <DataTable<RaceWinner>
-          data={raceData?.winners || []}
-          columns={columns}
-          keyField="raceName"
-          isLoading={isLoading}
-          error={error as Error}
-        />
+        <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex items-center gap-2">
+              <Flag className="h-6 w-6 text-primary" />
+              <Typography variant="h2" className="text-foreground">
+                {yearNumber} Race Results
+              </Typography>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+              <SearchBox
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder="Search races..."
+                className="w-full sm:w-64"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          {isLoading ? (
+            <div className="flex justify-center items-center min-h-[400px]">
+              <Loader size="lg" color="text-primary" />
+            </div>
+          ) : error ? (
+            <div className="text-center text-red-500 py-8">
+              Error loading race data. Please try again later.
+            </div>
+          ) : (
+            <DataTable<RaceWinner>
+              data={filteredRaces}
+              columns={columns}
+              keyField="raceName"
+              isLoading={isLoading}
+              error={error ? new Error(String(error)) : undefined}
+            />
+          )}
+        </div>
       </div>
     </>
   );

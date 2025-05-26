@@ -2,9 +2,16 @@ import { Calendar, Trophy, Flag, Building2 } from 'lucide-react';
 import { Typography } from '../atoms/typography';
 import type { SeasonChampion } from '../../types/api';
 
-export const ChampionCard = (champion: SeasonChampion) => {
+interface ChampionCardProps extends SeasonChampion {
+  onClick?: () => void;
+}
+
+export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
   return (
-    <div className="bg-card rounded-xl shadow-lg hover:shadow-xl overflow-hidden border border-border">
+    <div
+      className="bg-card rounded-xl shadow-lg hover:shadow-xl overflow-hidden border border-border cursor-pointer transition-transform hover:scale-105"
+      onClick={onClick}
+    >
       <div className="bg-gradient-to-r from-brand-gray to-brand-carbon px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">

@@ -77,14 +77,14 @@ export const DataTable = <T extends object>({
     );
 
   return (
-    <div className="overflow-auto border rounded">
+    <div className="overflow-auto border rounded-lg shadow-sm">
       <table className="min-w-full divide-y divide-border">
         <thead className="bg-muted">
           <tr>
             {columns.map((col) => (
               <th
                 key={String(col.key)}
-                className={`px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider ${
+                className={`px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider border-b border-border ${
                   col.sortable ? 'cursor-pointer hover:bg-muted/80' : ''
                 }`}
                 onClick={col.sortable ? () => handleSort(col.key) : undefined}
@@ -122,14 +122,14 @@ export const DataTable = <T extends object>({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-border bg-card">
           {sortedData.map((row) => (
             <tr
               key={String(row[keyField])}
-              className="hover:bg-muted/50 transition-colors duration-150"
+              className="hover:bg-muted/50 transition-colors duration-150 border-b border-border last:border-b-0"
             >
               {columns.map((col) => (
-                <td key={String(col.key)} className="px-6 py-4 whitespace-nowrap text-sm">
+                <td key={String(col.key)} className="px-6 py-4 whitespace-nowrap text-sm ">
                   {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                 </td>
               ))}

@@ -1,8 +1,10 @@
+import type { ReactNode, MouseEventHandler } from 'react';
+
 interface ButtonProps {
-  children: React.ReactNode;
+  children: ReactNode;
   variant?: 'primary' | 'secondary' | 'accent' | 'destructive';
   size?: 'sm' | 'md' | 'lg';
-  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
   className?: string;
   disabled?: boolean;
 }

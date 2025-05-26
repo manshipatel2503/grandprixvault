@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChampionCard } from '../components/molecules/champion-card';
-import Header from '../components/molecules/header';
 import { getSeasonChampions } from '../services/f1.service';
 import type { SeasonChampion } from '../types/api';
 import { SearchBox } from '../components/molecules/search-box';
 import { Layout } from '../components/organisms/layout';
 import { Typography } from '../components/atoms/typography';
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Loader from '../components/atoms/loader';
 
 export const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
 
   const {
     data: champions = [],
@@ -35,25 +37,29 @@ export const Champions = () => {
     });
   }, [champions, searchTerm]);
 
+  const handleChampionClick = (champion: SeasonChampion) => {
+    navigate(`/races/${champion.year}`, {
+      state: { selectedChampion: champion },
+    });
+  };
+
   if (isLoading) {
     return (
-      <>
-        <Header />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-interface-foreground">Loading champions...</div>
+      <Layout>
+        <div className="flex justify-center items-center min-h-[400px]">
+          <Loader size="lg" color="text-primary" />
         </div>
-      </>
+      </Layout>
     );
   }
 
   if (error) {
     return (
-      <>
-        <Header />
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-interface-foreground">Error loading champions</div>
+      <Layout>
+        <div className="text-center text-red-500 py-8">
+          Error loading champions. Please try again later.
         </div>
-      </>
+      </Layout>
     );
   }
 
@@ -87,7 +93,13 @@ export const Champions = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {filteredChampions.map((champion: SeasonChampion) => (
-              <ChampionCard key={`${champion.year}-${champion.driverName}`} {...champion} />
+              <ChampionCard
+                key={`${champion.year}-${champion.driverName}`}
+                {...champion}
+                onClick={() => {
+                  handleChampionClick(champion);
+                }}
+              />
             ))}
           </div>
         )}
