@@ -24,6 +24,7 @@ export const SearchBox = ({
       </div>
       <Input
         type="text"
+        value={value}
         onChange={(e) => onChange(e.target.value)}
         className="block w-full pl-10 pr-10 py-2 focus:outline-none focus-visible:outline-none 
   focus:ring-2 focus:ring-primary focus:border-primary"
