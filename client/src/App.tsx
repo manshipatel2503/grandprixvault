@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import './styles/tokens.css';
 import { ThemeProvider } from './context/theme-context';
 import { Toaster } from './components/molecules/toaster';
@@ -7,17 +7,20 @@ import { Suspense, lazy } from 'react';
 import Loader from './components/atoms/loader';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ErrorFallback } from './components/atoms/error-fallback';
+import { queryClient } from './config/query';
+import { logger } from './utils/logger';
 
 const Champions = lazy(() => import('./pages/champions'));
 const Races = lazy(() => import('./pages/races'));
 
 export default function App() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
-
   return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
+    <ErrorBoundary
+      FallbackComponent={ErrorFallback}
+      onError={(error) => {
+        logger.error('App error boundary caught:', error);
+      }}
+    >
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <Toaster />

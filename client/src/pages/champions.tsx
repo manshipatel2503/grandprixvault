@@ -5,12 +5,19 @@ import type { SeasonChampion } from '../types/api';
 import { SearchBox } from '../components/molecules/search-box';
 import { Layout } from '../components/organisms/layout';
 import { Typography } from '../components/atoms/typography';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../components/atoms/loader';
+import { logger } from '../utils/logger';
+
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
+
+  useEffect(() => {
+    logger.info('Champions page mounted');
+    return () => logger.info('Champions page unmounted');
+  }, []);
 
   const {
     data: champions = [],
@@ -26,7 +33,7 @@ const Champions = () => {
     if (!searchTerm.trim()) return champions;
 
     const searchLower = searchTerm.toLowerCase();
-    return champions.filter((champion) => {
+    const filtered = champions.filter((champion) => {
       return (
         champion.driverName.toLowerCase().includes(searchLower) ||
         champion.driverNationality.toLowerCase().includes(searchLower) ||
@@ -34,6 +41,8 @@ const Champions = () => {
         champion.year.toString().includes(searchLower)
       );
     });
+
+    return filtered;
   }, [champions, searchTerm]);
 
   const handleChampionClick = (champion: SeasonChampion) => {
@@ -43,6 +52,7 @@ const Champions = () => {
   };
 
   if (isLoading) {
+    logger.debug('Loading champions data');
     return (
       <Layout>
         <div className="flex justify-center items-center min-h-[400px]">
@@ -53,6 +63,7 @@ const Champions = () => {
   }
 
   if (error) {
+    logger.error('Error loading champions', { error });
     return (
       <Layout>
         <div className="text-center text-red-500 py-8">
@@ -78,7 +89,10 @@ const Champions = () => {
       <div className="max-w-xl mx-auto mb-8">
         <SearchBox
           value={searchTerm}
-          onChange={setSearchTerm}
+          onChange={(value) => {
+            logger.debug('Search term changed', { value });
+            setSearchTerm(value);
+          }}
           placeholder="Search champions, teams, or years..."
           className="w-full"
         />

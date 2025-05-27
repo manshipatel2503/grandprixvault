@@ -7,8 +7,9 @@ import Header from '../components/molecules/header';
 import { Trophy, Flag, ExternalLink } from 'lucide-react';
 import { SearchBox } from '../components/molecules/search-box';
 import { Typography } from '../components/atoms/typography';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Loader from '../components/atoms/loader';
+import { logger } from '../utils/logger';
 
 export const Races = () => {
   const { year } = useParams<{ year: string }>();
@@ -16,6 +17,10 @@ export const Races = () => {
   const selectedChampion = location.state?.selectedChampion as SeasonChampion | undefined;
   const yearNumber = parseInt(year || '2024');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    return () => logger.info('Races page unmounted', { year: yearNumber });
+  }, [yearNumber]);
 
   const {
     data: raceData,
@@ -32,7 +37,7 @@ export const Races = () => {
     if (!searchQuery.trim()) return raceData.winners;
 
     const searchLower = searchQuery.toLowerCase();
-    return raceData.winners.filter((race) => {
+    const filtered = raceData.winners.filter((race) => {
       return (
         race.raceName.toLowerCase().includes(searchLower) ||
         race.driverName.toLowerCase().includes(searchLower) ||
@@ -40,7 +45,10 @@ export const Races = () => {
         race.circuit.name.toLowerCase().includes(searchLower)
       );
     });
+
+    return filtered;
   }, [raceData?.winners, searchQuery]);
+
   const columns: TableColumn<RaceWinner, keyof RaceWinner>[] = [
     { key: 'raceName', label: 'Race', sortable: true },
     {
@@ -65,6 +73,10 @@ export const Races = () => {
           className="flex items-center gap-1.5 group cursor-pointer hover:text-primary transition-colors"
           onClick={(e) => {
             e.stopPropagation();
+            logger.debug('Constructor link clicked', {
+              constructor: row.constructorName,
+              url: row.constructorUrl,
+            });
             window.open(row.constructorUrl, '_blank');
           }}
         >
@@ -104,6 +116,34 @@ export const Races = () => {
     },
   ];
 
+  if (isLoading) {
+    logger.debug('Loading race data', { year: yearNumber });
+    return (
+      <>
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex justify-center items-center min-h-[400px]">
+            <Loader size="lg" color="text-primary" />
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (error) {
+    logger.error('Error loading race data', { year: yearNumber, error });
+    return (
+      <>
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center text-red-500 py-8">
+            Error loading race data. Please try again later.
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <Header />
@@ -128,28 +168,18 @@ export const Races = () => {
         </div>
 
         <div className="mt-8">
-          {isLoading ? (
-            <div className="flex justify-center items-center min-h-[400px]">
-              <Loader size="lg" color="text-primary" />
-            </div>
-          ) : error ? (
-            <div className="text-center text-red-500 py-8">
-              Error loading race data. Please try again later.
-            </div>
-          ) : (
-            <DataTable<RaceWinner>
-              data={filteredRaces}
-              columns={columns}
-              keyField="raceName"
-              isLoading={isLoading}
-              error={error ? new Error(String(error)) : undefined}
-              rowClassName={(row: RaceWinner) =>
-                selectedChampion && row.driverId === selectedChampion.driverId
-                  ? 'bg-brand-yellow-light font-bold text-brand-high-light'
-                  : ''
-              }
-            />
-          )}
+          <DataTable<RaceWinner>
+            data={filteredRaces}
+            columns={columns}
+            keyField="raceName"
+            isLoading={isLoading}
+            error={error ? new Error(String(error)) : undefined}
+            rowClassName={(row: RaceWinner) =>
+              selectedChampion && row.driverId === selectedChampion.driverId
+                ? 'bg-brand-yellow-light font-bold text-brand-high-light'
+                : ''
+            }
+          />
         </div>
       </div>
     </>
