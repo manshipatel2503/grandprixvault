@@ -3,14 +3,18 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import './styles/tokens.css';
 import { Champions } from './pages';
 import { Races } from './pages';
-import { ThemeProvider } from './components/context/theme-context';
+import { ThemeProvider } from './context/theme-context';
+import { Toaster } from './components/molecules/toaster';
 
 export default function App() {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+        <Toaster />
         <Router>
           <Routes>
             <Route path="/" element={<Navigate to="/champions" />} />

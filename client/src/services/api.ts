@@ -1,6 +1,24 @@
 import axios from 'axios';
 import type { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
-import type { ApiError } from '../types/api';
+import type { ErrorResponse } from '../types/api';
+import { createToast } from '../components/molecules/toaster';
+
+// Debounce mechanism for toasts
+const toastDebounce: Record<string, number> = {};
+const DEBOUNCE_TIME = 3000; // 3 seconds
+
+const showDebouncedToast = (
+  key: string,
+  toastProps: { kind: 'error'; summary: string; details: string }
+) => {
+  const now = Date.now();
+  const lastToast = toastDebounce[key];
+
+  if (!lastToast || now - lastToast > DEBOUNCE_TIME) {
+    createToast(toastProps);
+    toastDebounce[key] = now;
+  }
+};
 
 const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:4000',
@@ -12,34 +30,67 @@ const api: AxiosInstance = axios.create({
 
 api.interceptors.response.use(
   (response: AxiosResponse) => response,
-  (error: AxiosError<ApiError>) => {
+  (error: AxiosError<ErrorResponse>) => {
     const status = error.response?.status;
     const errorMessage = error.response?.data?.message || error.message;
+    const errorKey = `${status || 'network'}-${errorMessage}`;
 
     switch (status) {
       case 400:
-        console.error(`[400 Bad Request]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Bad Request',
+          details: errorMessage,
+        });
         break;
       case 401:
-        console.error(`[401 Unauthorized]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Unauthorized',
+          details: errorMessage,
+        });
         break;
       case 403:
-        console.error(`[403 Forbidden]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Forbidden',
+          details: errorMessage,
+        });
         break;
       case 404:
-        console.error(`[404 Not Found]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Not Found',
+          details: errorMessage,
+        });
         break;
       case 429:
-        console.error(`[429 Too Many Requests]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Too Many Requests',
+          details: errorMessage,
+        });
         break;
       case 500:
-        console.error(`[500 Internal Server Error]: ${errorMessage}`);
+        showDebouncedToast(errorKey, {
+          kind: 'error',
+          summary: 'Internal Server Error',
+          details: errorMessage,
+        });
         break;
       default:
         if (!status) {
-          console.error(`[Network/CORS error]: ${error.message}`);
+          showDebouncedToast(errorKey, {
+            kind: 'error',
+            summary: 'Network Error',
+            details: error.message,
+          });
         } else {
-          console.error(`[Unexpected error ${status}]: ${errorMessage}`);
+          showDebouncedToast(errorKey, {
+            kind: 'error',
+            summary: `Unexpected Error ${status}`,
+            details: errorMessage,
+          });
         }
     }
 
