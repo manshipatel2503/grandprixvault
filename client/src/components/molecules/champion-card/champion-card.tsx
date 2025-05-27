@@ -16,8 +16,11 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       className="bg-card rounded-xl shadow-lg hover:shadow-xl overflow-hidden border border-border cursor-pointer transition-transform hover:scale-105"
       onClick={onClick}
+      aria-label={`${champion.driverName} champion card`}
     >
       <div className="bg-gradient-to-r from-brand-gray to-brand-carbon px-6 py-4">
         <div className="flex items-center justify-between">

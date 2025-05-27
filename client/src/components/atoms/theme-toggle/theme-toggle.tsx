@@ -1,20 +1,19 @@
 import { useTheme } from '@/hooks/use-theme';
 import { Moon, Sun } from 'lucide-react';
+import { Button } from '../button/button';
 
 export const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <button
+    <Button
       onClick={toggleTheme}
-      className="p-2 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
-      aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+      variant="secondary"
+      size="sm"
+      ariaLabel={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+      className="p-2"
     >
-      {theme === 'light' ? (
-        <Moon className="h-5 w-5 text-muted-foreground" />
-      ) : (
-        <Sun className="h-5 w-5 text-muted-foreground" />
-      )}
-    </button>
+      {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+    </Button>
   );
 };

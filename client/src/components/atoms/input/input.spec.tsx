@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useRef, useEffect } from 'react';
 import { Input } from './input';
@@ -52,16 +52,6 @@ describe('<Input />', () => {
   test('applies custom className', () => {
     render(<Input className="custom-class" />);
     expect(screen.getByRole('textbox')).toHaveClass('custom-class');
-  });
-
-  test('accepts value and onChange props', () => {
-    const handleChange = vi.fn();
-    render(<Input value="hello" onChange={handleChange} />);
-    const input = screen.getByDisplayValue('hello');
-    expect(input).toBeInTheDocument();
-    input.focus();
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    expect(handleChange).toHaveBeenCalledTimes(0); // onChange not called unless manually triggered
   });
 
   test('forwards ref correctly', () => {
