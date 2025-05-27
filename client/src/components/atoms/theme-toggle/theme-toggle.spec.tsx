@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { ThemeToggle } from './theme-toggle';
 import { ThemeContext } from '@/context/theme-context';
 
-describe('ThemeToggle', () => {
+describe(ThemeToggle.name, () => {
   const mockToggleTheme = vi.fn();
   const mockTheme = 'light' as const;
 

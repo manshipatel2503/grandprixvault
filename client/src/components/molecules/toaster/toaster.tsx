@@ -58,7 +58,6 @@ export const Toaster = () => {
     definedToastFn = addToast;
     return () => {
       definedToastFn = undefined!;
-      // Clear all timeouts on unmount
       Object.values(timers.current).forEach(clearTimeout);
       timers.current = {};
     };
@@ -69,7 +68,9 @@ export const Toaster = () => {
       className={clsx(
         'fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none'
       )}
+      // not urgent
       aria-live="polite"
+      //read entire message
       aria-atomic="true"
     >
       {toasts.map(({ id, kind, summary, details, onDismiss, dismissible }) => (

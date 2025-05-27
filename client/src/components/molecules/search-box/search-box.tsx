@@ -14,11 +14,10 @@ export const SearchBox = ({
   placeholder = 'Search...',
   className = '',
 }: SearchBarProps) => {
-  const handleClear = () => {
-    onChange('');
-  };
+  const handleClear = () => onChange('');
+
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative ${className}`} role="search">
       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
         <Search className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
       </div>
@@ -27,7 +26,7 @@ export const SearchBox = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="block w-full pl-10 pr-10 py-2 focus:outline-none focus-visible:outline-none 
-  focus:ring-2 focus:ring-primary focus:border-primary"
+        focus:ring-2 focus:ring-primary focus:border-primary"
         placeholder={placeholder}
         aria-label={placeholder}
       />
@@ -37,7 +36,10 @@ export const SearchBox = ({
           className="absolute inset-y-0 right-0 pr-3 flex items-center"
           aria-label="Clear search"
         >
-          <X className="h-5 w-5 text-muted-foreground hover:text-foreground transition-colors duration-200" />
+          <X
+            className="h-5 w-5 text-muted-foreground hover:text-foreground transition-colors duration-200"
+            aria-hidden="true"
+          />
         </button>
       )}
     </div>

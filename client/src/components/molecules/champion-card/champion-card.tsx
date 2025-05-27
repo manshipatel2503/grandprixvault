@@ -25,12 +25,12 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
       <div className="bg-gradient-to-r from-brand-gray to-brand-carbon px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Calendar className="h-5 w-5 text-white" />
+            <Calendar className="h-5 w-5 text-white" aria-hidden="true" />
             <Typography variant="h3" className="text-white">
               {champion.year}
             </Typography>
           </div>
-          <Trophy className="h-6 w-6 text-brand-yellow" />
+          <Trophy className="h-6 w-6 text-brand-yellow" aria-hidden="true" />
         </div>
       </div>
 
@@ -46,6 +46,7 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
                 e.stopPropagation();
                 window.open(champion.driverUrl, '_blank');
               }}
+              aria-label={`Open ${champion.driverName}'s profile`}
             />
           )}
         </div>
@@ -61,7 +62,7 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
           </div>
 
           <div className="flex items-center space-x-3 p-3 border border-border rounded-lg">
-            <Flag className="h-4 w-4 text-muted-foreground" />
+            <Flag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <Typography variant="small" className="text-muted-foreground">
               Nationality:
             </Typography>
@@ -74,7 +75,7 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
             className="flex items-center space-x-3 p-3 border border-border rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
             onClick={handleConstructorClick}
           >
-            <Building2 className="h-4 w-4 text-muted-foreground" />
+            <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <Typography variant="small" className="text-muted-foreground">
               Constructor:
             </Typography>
@@ -86,7 +87,10 @@ export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
                 {champion.constructorName}
               </Typography>
               {champion.constructorUrl && (
-                <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                <ExternalLink
+                  className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors"
+                  aria-label={`Open ${champion.constructorName}'s profile`}
+                />
               )}
             </div>
           </div>

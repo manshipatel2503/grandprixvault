@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { Loader } from './loader';
 
-describe('Loader component', () => {
+describe(Loader.name, () => {
   it('renders with default props', () => {
     render(<Loader />);
     const loader = screen.getByRole('status');

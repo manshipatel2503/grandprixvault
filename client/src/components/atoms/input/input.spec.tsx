@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { useRef, useEffect } from 'react';
 import { Input } from './input';
 
-describe('<Input />', () => {
+describe(Input.name, () => {
   test('renders input element', () => {
     render(<Input />);
     expect(screen.getByRole('textbox')).toBeInTheDocument();

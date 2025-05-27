@@ -1,12 +1,15 @@
 import { X } from 'lucide-react';
 import clsx from 'clsx';
-import React from 'react';
+import { useId } from 'react';
 import type { ToastProps } from '../../../types/toast';
 
 export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
+  const summaryId = useId();
+
   return (
     <div
       role="alert"
+      aria-labelledby={summaryId}
       className={clsx(
         'toast p-4 rounded-md shadow-md pointer-events-auto max-w-md w-full grid gap-2 border',
         {
@@ -18,7 +21,9 @@ export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
     >
       <div className="flex justify-between items-start">
         <div>
-          <div className="font-semibold">{summary}</div>
+          <div id={summaryId} className="font-semibold">
+            {summary}
+          </div>
           {details && <div className="text-muted-foreground">{details}</div>}
         </div>
         {onDismiss && (
@@ -27,7 +32,7 @@ export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
             aria-label="Dismiss notification"
             className="ml-4 text-lg font-bold hover:text-muted-foreground transition-colors duration-200"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
       </div>

@@ -13,7 +13,11 @@ export const ThemeToggle = () => {
       ariaLabel={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
       className="p-2"
     >
-      {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+      {theme === 'light' ? (
+        <Moon className="h-5 w-5" aria-hidden="true" />
+      ) : (
+        <Sun className="h-5 w-5" aria-hidden="true" />
+      )}
     </Button>
   );
 };

@@ -15,7 +15,16 @@ const mockChampion = {
   wins: 2,
 };
 
-describe('ChampionCard', () => {
+describe(ChampionCard.name, () => {
+  beforeEach(() => {
+    // Mock window.open
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders driver and constructor info', () => {
     render(<ChampionCard {...mockChampion} />);
     expect(screen.getByText(/Max Verstappen/i)).toBeInTheDocument();
@@ -29,5 +38,25 @@ describe('ChampionCard', () => {
 
     const card = screen.getByRole('button');
     expect(card).toBeInTheDocument();
+  });
+
+  it('opens constructor profile in new tab when constructor link is clicked', () => {
+    render(<ChampionCard {...mockChampion} />);
+
+    const constructorLink = screen.getByLabelText(`Open ${mockChampion.constructorName}'s profile`);
+    fireEvent.click(constructorLink);
+
+    expect(window.open).toHaveBeenCalledWith(mockChampion.constructorUrl, '_blank');
+  });
+
+  it('prevents card click when external links are clicked', () => {
+    const handleCardClick = vi.fn();
+    render(<ChampionCard {...mockChampion} onClick={handleCardClick} />);
+
+    const driverLink = screen.getByLabelText(`Open ${mockChampion.driverName}'s profile`);
+    fireEvent.click(driverLink);
+
+    expect(handleCardClick).not.toHaveBeenCalled();
+    expect(window.open).toHaveBeenCalledWith(mockChampion.driverUrl, '_blank');
   });
 });
