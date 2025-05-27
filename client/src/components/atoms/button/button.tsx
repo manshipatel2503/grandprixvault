@@ -7,6 +7,7 @@ interface ButtonProps {
   onClick?: MouseEventHandler<HTMLButtonElement>;
   className?: string;
   disabled?: boolean;
+  ariaLabel?: string;
 }
 
 export const Button = ({
@@ -16,6 +17,7 @@ export const Button = ({
   onClick,
   className = '',
   disabled = false,
+  ariaLabel = '',
 }: ButtonProps) => {
   const baseStyles =
     'inline-flex items-center justify-center font-medium rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
@@ -38,10 +40,11 @@ export const Button = ({
     <button
       type="button"
       disabled={disabled}
-      onClick={disabled ? undefined : onClick}
+      onClick={onClick}
       className={`${baseStyles} ${variantStyles[variant]} ${sizeStyles[size]} ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       } ${className}`}
+      {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
     >
       {children}
     </button>
