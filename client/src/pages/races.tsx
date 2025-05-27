@@ -145,7 +145,7 @@ export const Races = () => {
               error={error ? new Error(String(error)) : undefined}
               rowClassName={(row: RaceWinner) =>
                 selectedChampion && row.driverId === selectedChampion.driverId
-                  ? 'bg-brand-yellowLight font-bold text-brand-highLight'
+                  ? 'bg-brand-yellow-light font-bold text-brand-high-light'
                   : ''
               }
             />
@@ -155,3 +155,5 @@ export const Races = () => {
     </>
   );
 };
+
+export default Races;

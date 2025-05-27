@@ -8,8 +8,7 @@ import { Typography } from '../components/atoms/typography';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Loader from '../components/atoms/loader';
-
-export const Champions = () => {
+const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
 
@@ -107,3 +106,4 @@ export const Champions = () => {
     </Layout>
   );
 };
+export default Champions;

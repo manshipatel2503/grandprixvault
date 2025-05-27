@@ -5,7 +5,7 @@ import { ThemeToggle } from '../atoms/theme-toggle';
 
 export const Header = () => {
   return (
-    <header className="bg-gradient-to-r from-brand-red to-brand-redDark sticky top-0 z-50 w-full">
+    <header className="bg-gradient-to-r from-brand-red to-brand-red-dark sticky top-0 z-50 w-full">
       <div className="container flex h-16 items-center justify-between px-4">
         <div className="flex items-center gap-8">
           <Link to="/" className="flex items-center gap-2">

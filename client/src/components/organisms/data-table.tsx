@@ -128,7 +128,7 @@ export const DataTable = <T extends object>({
           {sortedData.map((row) => (
             <tr
               key={String(row[keyField])}
-              className={`hover:bg-muted/50 transition-colors duration-150 border-b border-border last:border-b-0 ${
+              className={`hover:bg-muted/50 transition-colors duration-150 border-b border-border  ${
                 rowClassName ? rowClassName(row) : ''
               }`}
             >

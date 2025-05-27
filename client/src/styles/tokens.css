@@ -8,8 +8,6 @@
   --color-brand-silver: #f0f0f0;
   --color-brand-carbon: #1f1f27;
   --color-brand-yellow: #ffbe00;
-  --color-brand-yellow-light: #f9e5aa6e;
-  --color-brand-highlight: #713f12;
 
   /* Light Theme Colors */
   --color-background: #ffffff;
@@ -31,6 +29,8 @@
   --color-border: #e5e5e5;
   --color-input: #e5e5e5;
   --color-ring: #0a0a0a;
+  --color-brand-yellow-light: #f9e5aa6e;
+  --color-brand-highlight: #713f12;
 
   /* Sidebar Colors - Light Theme */
   --color-sidebar-background: #1a1a1a;
@@ -156,6 +156,8 @@
   --color-border: #38383f;
   --color-input: #38383f;
   --color-ring: #e10600;
+  --color-brand-yellow-light: #ece5d16e;
+  --color-brand-highlight: #e5ddd5;
 
   /* Sidebar Colors - Dark Theme */
   --color-sidebar-background: #0a0a0a;
