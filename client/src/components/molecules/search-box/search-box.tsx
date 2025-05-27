@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { Input } from '../atoms/input';
+import { Input } from '../../atoms/input/input';
 
 interface SearchBarProps {
   value: string;

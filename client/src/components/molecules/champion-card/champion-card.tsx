@@ -1,6 +1,6 @@
 import { Calendar, Trophy, Flag, Building2, ExternalLink } from 'lucide-react';
-import { Typography } from '../atoms/typography';
-import type { SeasonChampion } from '../../types/api';
+import { Typography } from '../../atoms/typography/typography';
+import type { SeasonChampion } from '../../../types/api';
 
 interface ChampionCardProps extends SeasonChampion {
   onClick?: () => void;

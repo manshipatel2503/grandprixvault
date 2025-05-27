@@ -1,4 +1,4 @@
-import { Typography } from '../atoms/typography';
+import { Typography } from '@/components/atoms';
 
 export const Footer = () => {
   return (

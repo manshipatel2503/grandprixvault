@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Footer } from '../molecules/footer';
-import Header from '../molecules/header';
+import Header from '../../molecules/header/header';
+import { Footer } from '../../molecules';
 
 interface LayoutProps {
   children: ReactNode;

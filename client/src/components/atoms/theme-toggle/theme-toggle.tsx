@@ -1,7 +1,7 @@
+import { useTheme } from '@/hooks/use-theme';
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '../../hooks/use-theme';
 
-export function ThemeToggle() {
+export const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -17,4 +17,4 @@ export function ThemeToggle() {
       )}
     </button>
   );
-}
+};

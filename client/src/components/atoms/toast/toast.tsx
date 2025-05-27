@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import clsx from 'clsx';
 import React from 'react';
-import type { ToastProps } from '../../types/toast';
+import type { ToastProps } from '../../../types/toast';
 
 export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
   return (

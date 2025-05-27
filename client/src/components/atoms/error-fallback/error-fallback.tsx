@@ -1,6 +1,6 @@
 import type { FallbackProps } from 'react-error-boundary';
-import { Typography } from './typography';
-import { Button } from './button';
+import { Typography } from '../typography/typography';
+import { Button } from '../button/button';
 
 export function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (

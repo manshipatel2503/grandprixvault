@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import type { ErrorResponse } from '../types/api';
-import { createToast } from '../components/molecules/toaster';
+import { createToast } from '../components/molecules';
 
 // Debounce mechanism for toasts
 const toastDebounce: Record<string, number> = {};

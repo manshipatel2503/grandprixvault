@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import type { ToastProps } from '../../types/toast';
-import { Toast } from '../atoms/toast';
+import type { ToastProps } from '@/types/toast';
+import { Toast } from '@/components/atoms';
 
 type InternalToast = ToastProps & {
   id: number;
@@ -24,7 +24,7 @@ export const createToast: CreateToastFn = (toast): (() => void) => {
   return definedToastFn(toast);
 };
 
-export const Toaster: React.FC = () => {
+export const Toaster = () => {
   const [toasts, setToasts] = useState<InternalToast[]>([]);
   const idRef = useRef(0);
 

@@ -5,19 +5,19 @@ import { Button } from './button';
 describe(Button.name, () => {
   test('renders correctly', () => {
     render(<Button>Save</Button>);
-    expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
   });
 
   test('calls onClick when clicked', async () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
-    await fireEvent.click(screen.getByRole('button', { name: /save/i }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onClick).toHaveBeenCalled();
   });
 
   test('is disabled when disabled prop is true', () => {
     render(<Button disabled>Disabled</Button>);
-    expect(screen.getByRole('button', { name: /disabled/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Disabled' })).toBeDisabled();
   });
 
   test('applies variant styles correctly', () => {

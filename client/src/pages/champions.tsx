@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChampionCard } from '../components/molecules/champion-card';
-import { getSeasonChampions } from '../services/f1.service';
-import type { SeasonChampion } from '../types/api';
-import { SearchBox } from '../components/molecules/search-box';
-import { Layout } from '../components/organisms/layout';
-import { Typography } from '../components/atoms/typography';
+import { ChampionCard } from '@/components/molecules/champion-card/champion-card';
+import { getSeasonChampions } from '@/services/f1.service';
+import type { SeasonChampion } from '@/types/api';
+import { SearchBox } from '@/components/molecules';
+import { Layout } from '@/components/organisms';
+import { Typography } from '@/components/atoms/typography/typography';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Loader from '../components/atoms/loader';
-import { logger } from '../utils/logger';
+import { Loader } from '@/components/atoms';
+import { logger } from '@/utils/logger';
 
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -42,10 +42,21 @@ const Champions = () => {
       );
     });
 
+    logger.debug('Champions filtered', {
+      searchTerm,
+      totalChampions: champions.length,
+      filteredCount: filtered.length,
+    });
+
     return filtered;
   }, [champions, searchTerm]);
 
   const handleChampionClick = (champion: SeasonChampion) => {
+    logger.info('Champion selected', {
+      year: champion.year,
+      driver: champion.driverName,
+    });
+
     navigate(`/races/${champion.year}`, {
       state: { selectedChampion: champion },
     });
@@ -120,4 +131,5 @@ const Champions = () => {
     </Layout>
   );
 };
+
 export default Champions;

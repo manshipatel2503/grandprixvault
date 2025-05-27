@@ -3,7 +3,7 @@ interface LoaderProps {
   color?: string;
 }
 
-const Loader = ({ size = 'md', color = 'text-primary' }: LoaderProps) => {
+export const Loader = ({ size = 'md', color = 'text-primary' }: LoaderProps) => {
   const sizeClasses = {
     sm: 'h-4 w-4',
     md: 'h-8 w-8',
@@ -21,5 +21,3 @@ const Loader = ({ size = 'md', color = 'text-primary' }: LoaderProps) => {
     </div>
   );
 };
-
-export default Loader;

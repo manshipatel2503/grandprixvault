@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useLocation } from 'react-router-dom';
 import { getRaceWinnersByYear } from '../services/f1.service';
-import { DataTable, type TableColumn } from '../components/organisms/data-table';
+import { DataTable, type TableColumn } from '../components/organisms/data-table/data-table';
 import type { Circuit, RaceWinner, SeasonChampion } from '../types/api';
-import Header from '../components/molecules/header';
+import Header from '../components/molecules/header/header';
 import { Trophy, Flag, ExternalLink } from 'lucide-react';
-import { SearchBox } from '../components/molecules/search-box';
-import { Typography } from '../components/atoms/typography';
+import { SearchBox } from '../components/molecules/search-box/search-box';
+import { Typography } from '../components/atoms/typography/typography';
 import { useState, useMemo, useEffect } from 'react';
-import Loader from '../components/atoms/loader';
+import { Loader } from '../components/atoms';
 import { logger } from '../utils/logger';
 
 export const Races = () => {
