@@ -6,6 +6,8 @@ import {
 } from "../../utils/errors/AppError";
 import { ErrorResponse } from "../../types/api.types";
 import logger from "../../config/logger";
+import { ZodError } from "zod";
+import { Prisma } from "@prisma/client";
 
 /**
  * Global error handling middleware
@@ -32,7 +34,7 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  if (err.name === "ZodError") {
+  if (err instanceof ZodError) {
     const zodError = new BadRequestError("Validation Error");
     res.status(zodError.statusCode).json({
       success: false,
@@ -43,7 +45,7 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  if (err.name === "PrismaClientKnownRequestError") {
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
     const dbError = new BadRequestError("Database Error");
     res.status(dbError.statusCode).json({
       success: false,
@@ -78,7 +80,9 @@ export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
 /**
  * Async handler wrapper to catch async errors
  */
-export const asyncHandler = (fn: Function) => {
+export const asyncHandler = (
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>
+) => {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };

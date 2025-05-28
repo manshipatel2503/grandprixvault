@@ -5,12 +5,14 @@ import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import { raceRoutes, seasonRoutes } from "./api/routes";
 import {
+  asyncHandler,
   errorHandler,
   notFoundHandler,
 } from "./api/middlewares/error.middleware";
 import { saveAllSeasons } from "./services/ergast.service";
 import { swaggerSpec } from "./config/swagger";
 import { apiLimiter, helmetConfig } from "./security";
+import { performHealthCheck } from "./services/health.service";
 
 dotenv.config();
 
@@ -35,9 +37,15 @@ app.use("/api/", apiLimiter);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+app.get(
+  "/health",
+  asyncHandler(async (req, res) => {
+    const healthStatus = await performHealthCheck();
+    res
+      .status(healthStatus.overall === "healthy" ? 200 : 503)
+      .json(healthStatus);
+  })
+);
 
 app.get("/temp", async (req, res) => {
   const result = await saveAllSeasons(2005, 2025);
