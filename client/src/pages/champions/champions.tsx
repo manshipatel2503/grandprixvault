@@ -5,7 +5,7 @@ import type { SeasonChampion } from '@/types/api';
 import { SearchBox } from '@/components/molecules';
 import { Layout } from '@/components/organisms';
 import { Typography } from '@/components/atoms/typography/typography';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/logger';
@@ -13,11 +13,6 @@ import { logger } from '@/utils/logger';
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
-
-  useEffect(() => {
-    logger.info('Champions page mounted');
-    return () => logger.info('Champions page unmounted');
-  }, []);
 
   const {
     data: champions = [],
@@ -42,12 +37,6 @@ const Champions = () => {
       );
     });
 
-    logger.debug('Champions filtered', {
-      searchTerm,
-      totalChampions: champions.length,
-      filteredCount: filtered.length,
-    });
-
     return filtered;
   }, [champions, searchTerm]);
 
@@ -63,10 +52,9 @@ const Champions = () => {
   };
 
   if (isLoading) {
-    logger.debug('Loading champions data');
     return (
       <Layout>
-        <div className="flex justify-center items-center min-h-[400px]">
+        <div className="flex justify-center items-center min-h-[400px]" aria-busy="true">
           <Loader size="lg" color="text-primary" />
         </div>
       </Layout>
@@ -77,7 +65,7 @@ const Champions = () => {
     logger.error('Error loading champions', { error });
     return (
       <Layout>
-        <div className="text-center text-red-500 py-8">
+        <div role="alert" className="text-center text-brand-red py-8">
           Error loading champions. Please try again later.
         </div>
       </Layout>
@@ -111,7 +99,7 @@ const Champions = () => {
 
       <div className="container mx-auto px-4 py-8">
         {filteredChampions.length === 0 ? (
-          <div className="text-center text-muted-foreground">
+          <div role="alert" className="text-center text-muted-foreground">
             No champions found matching your search.
           </div>
         ) : (

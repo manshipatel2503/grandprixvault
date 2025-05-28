@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useLocation } from 'react-router-dom';
-import { getRaceWinnersByYear } from '../services/f1.service';
-import { DataTable, type TableColumn } from '../components/organisms/data-table/data-table';
-import type { Circuit, RaceWinner, SeasonChampion } from '../types/api';
-import Header from '../components/molecules/header/header';
+import { getRaceWinnersByYear } from '@/services/f1.service';
+import { DataTable, type TableColumn } from '@/components/organisms/data-table/data-table';
+import type { Circuit, RaceWinner, SeasonChampion } from '@/types/api';
+import Header from '@/components/molecules/header/header';
 import { Trophy, Flag, ExternalLink } from 'lucide-react';
-import { SearchBox } from '../components/molecules/search-box/search-box';
-import { Typography } from '../components/atoms/typography/typography';
+import { SearchBox } from '@/components/molecules/search-box/search-box';
+import { Typography } from '@/components/atoms/typography/typography';
 import { useState, useMemo, useEffect } from 'react';
-import { Loader } from '../components/atoms';
-import { logger } from '../utils/logger';
+import { Loader } from '@/components/atoms';
+import { logger } from '@/utils/logger';
 
 export const Races = () => {
   const { year } = useParams<{ year: string }>();
@@ -59,7 +59,11 @@ export const Races = () => {
         <span className="flex items-center gap-1">
           {row.driverName}
           {row.driverId === selectedChampion?.driverId && (
-            <Trophy className="w-4 h-4 text-yellow-500" />
+            <Trophy
+              className="w-4 h-4 text-yellow-500"
+              aria-label="Champion trophy"
+              aria-hidden="false"
+            />
           )}
         </span>
       ),
@@ -71,6 +75,9 @@ export const Races = () => {
       render: (_, row) => (
         <div
           className="flex items-center gap-1.5 group cursor-pointer hover:text-primary transition-colors"
+          role="button"
+          tabIndex={0}
+          aria-label={`Open ${row.constructorName} profile`}
           onClick={(e) => {
             e.stopPropagation();
             logger.debug('Constructor link clicked', {
@@ -79,9 +86,18 @@ export const Races = () => {
             });
             window.open(row.constructorUrl, '_blank');
           }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              window.open(row.constructorUrl, '_blank');
+            }
+          }}
         >
           <span>{row.constructorName}</span>
-          <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+          <ExternalLink
+            className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors"
+            aria-label={`Open ${row.constructorName} profile`}
+          />
         </div>
       ),
     },
@@ -95,13 +111,25 @@ export const Races = () => {
         return (
           <div
             className="flex items-center gap-1.5 group cursor-pointer hover:text-primary transition-colors"
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${circuitData.name} circuit profile`}
             onClick={(e) => {
               e.stopPropagation();
               window.open(circuitData.url, '_blank');
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                window.open(circuitData.url, '_blank');
+              }
+            }}
           >
             <span>{circuitData.name}</span>
-            <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+            <ExternalLink
+              className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors"
+              aria-label={`Open ${circuitData.name} circuit profile`}
+            />
           </div>
         );
       },
@@ -122,7 +150,11 @@ export const Races = () => {
       <>
         <Header />
         <div className="container mx-auto px-4 py-8">
-          <div className="flex justify-center items-center min-h-[400px]">
+          <div
+            className="flex justify-center items-center min-h-[400px]"
+            role="status"
+            aria-busy="true"
+          >
             <Loader size="lg" color="text-primary" />
           </div>
         </div>
@@ -136,7 +168,7 @@ export const Races = () => {
       <>
         <Header />
         <div className="container mx-auto px-4 py-8">
-          <div className="text-center text-red-500 py-8">
+          <div className="text-center text-red-500 py-8" role="alert">
             Error loading race data. Please try again later.
           </div>
         </div>
@@ -151,7 +183,7 @@ export const Races = () => {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex items-center gap-2">
-              <Flag className="h-6 w-6 text-primary" />
+              <Flag className="h-6 w-6 text-primary" aria-hidden="true" />
               <Typography variant="h2" className="text-foreground">
                 {yearNumber} Race Results
               </Typography>

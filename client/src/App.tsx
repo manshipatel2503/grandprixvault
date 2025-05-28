@@ -10,8 +10,8 @@ import { logger } from './utils/logger';
 import { Toaster } from './components/molecules';
 import { Loader } from './components/atoms';
 
-const Champions = lazy(() => import('./pages/champions'));
-const Races = lazy(() => import('./pages/races'));
+const Champions = lazy(() => import('./pages/champions/champions'));
+const Races = lazy(() => import('./pages/races/races'));
 
 export default function App() {
   return (
