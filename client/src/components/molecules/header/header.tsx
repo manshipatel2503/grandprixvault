@@ -1,5 +1,4 @@
 import { Trophy } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { Typography } from '../../atoms/typography/typography';
 import { ThemeToggle } from '@/components/atoms';
 

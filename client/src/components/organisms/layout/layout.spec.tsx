@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { Layout } from './layout';
 import { BrowserRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 // Mock the Header and Footer components
 vi.mock('../../molecules/header/header', () => ({
