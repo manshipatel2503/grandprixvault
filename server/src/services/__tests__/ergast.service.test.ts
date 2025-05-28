@@ -1,15 +1,11 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
-import prisma from "../src/libs/prisma";
-import * as utils from "../src/utils";
-import logger from "../src/config/logger";
-import {
-  saveAllSeasons,
-  deleteAllData,
-  SaveSeasonsResult,
-} from "../src/services/ergast.service";
-import { mapErgastData } from "../src/mapper/ergast.mapper";
-import { RaceTable, StandingsTable } from "../src/types";
+import prisma from "../../libs/prisma";
+import * as utils from "../../utils";
+import logger from "../../config/logger";
+import { saveAllSeasons, deleteAllData } from "../ergast.service";
+import { mapErgastData } from "../../mapper/ergast.mapper";
+import { RaceTable, StandingsTable } from "../../types";
 
 type MockPrismaClient = {
   driver: {
@@ -38,8 +34,7 @@ type MockPrismaClient = {
   };
 };
 
-// Mock prisma client
-jest.mock("../src/libs/prisma", () => {
+jest.mock("../../libs/prisma", () => {
   const mockPrisma: MockPrismaClient = {
     driver: {
       createMany: jest.fn(),
@@ -73,11 +68,9 @@ jest.mock("../src/libs/prisma", () => {
   };
 });
 
-// Mock utils
-jest.mock("../src/utils");
+jest.mock("../../utils");
 
-// Mock logger
-jest.mock("../src/config/logger", () => ({
+jest.mock("../../config/logger", () => ({
   __esModule: true,
   default: {
     info: jest.fn(),
@@ -87,8 +80,7 @@ jest.mock("../src/config/logger", () => ({
   },
 }));
 
-// Mock mapper
-jest.mock("../src/mapper/ergast.mapper");
+jest.mock("../../mapper/ergast.mapper");
 
 describe("saveAllSeasons", () => {
   beforeEach(() => {
@@ -96,12 +88,10 @@ describe("saveAllSeasons", () => {
   });
 
   it("should fetch season data, map it and save to DB skipping duplicates", async () => {
-    // Mock the seasons returned
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
 
-    // Mock fetching functions with realistic data
     const mockStandingsTable: StandingsTable = {
       season: "2020",
       StandingsLists: [
@@ -252,7 +242,6 @@ describe("saveAllSeasons", () => {
       ],
     });
 
-    // Mock successful database operations
     (
       prisma.driver.createMany as jest.Mock<() => Promise<{ count: number }>>
     ).mockResolvedValue({ count: 1 });
@@ -274,7 +263,6 @@ describe("saveAllSeasons", () => {
 
     const result = await saveAllSeasons(2020, 2020);
 
-    // Verify logger calls
     expect(logger.info).toHaveBeenCalledWith("Starting data import", {
       fromYear: 2020,
       toYear: 2020,
@@ -288,7 +276,6 @@ describe("saveAllSeasons", () => {
       totalResults: 1,
     });
 
-    // Verify result
     expect(result).toEqual({
       totalSeasonsProcessed: 1,
       totalDriversSaved: 1,
@@ -302,12 +289,10 @@ describe("saveAllSeasons", () => {
   });
 
   it("should handle errors during season fetch without crashing", async () => {
-    // Mock the seasons returned
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
 
-    // Mock both fetch functions to reject
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockRejectedValue(new Error("API error"));
@@ -327,7 +312,6 @@ describe("saveAllSeasons", () => {
 
     const result = await saveAllSeasons(2020, 2020);
 
-    // Verify error was logged
     expect(logger.error).toHaveBeenCalledWith(
       "Failed to save data for season",
       expect.objectContaining({
@@ -336,7 +320,6 @@ describe("saveAllSeasons", () => {
       })
     );
 
-    // Verify result shows error handling
     expect(result).toEqual({
       totalSeasonsProcessed: 0,
       totalDriversSaved: 0,
@@ -351,12 +334,10 @@ describe("saveAllSeasons", () => {
   });
 
   it("should handle database errors gracefully", async () => {
-    // Mock the seasons returned
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
 
-    // Mock successful fetch
     const mockStandingsTable: StandingsTable = {
       season: "2020",
       StandingsLists: [],
@@ -374,7 +355,6 @@ describe("saveAllSeasons", () => {
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockResolvedValue(mockRaceTable);
 
-    // Mock the mapper to return some data
     (mapErgastData as jest.Mock).mockReturnValue({
       drivers: [
         {
@@ -408,14 +388,12 @@ describe("saveAllSeasons", () => {
       ],
     });
 
-    // Mock database error
     (
       prisma.driver.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
     ).mockRejectedValue(new Error("Database error"));
 
     await expect(saveAllSeasons(2020, 2020)).rejects.toThrow("Database error");
 
-    // Verify error was logged
     expect(logger.error).toHaveBeenCalledWith(
       "Failed to save data to database",
       expect.objectContaining({
@@ -431,7 +409,6 @@ describe("deleteAllData", () => {
   });
 
   it("should delete all data from all tables", async () => {
-    // Mock all deleteMany calls to resolve
     (
       prisma.driver.deleteMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
     ).mockResolvedValue({ count: 1 });

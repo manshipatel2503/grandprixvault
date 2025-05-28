@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { getAllSeasonChampionsService } from "../../services";
 import {
   SeasonChampion,
@@ -8,23 +8,22 @@ import {
 import { NotFoundError } from "../../utils/errors/AppError";
 import { asyncHandler } from "../middlewares/error.middleware";
 
-/**
- * Controller for handling season-related requests
- */
 export const getAllSeasonChampions = asyncHandler(
   async (
     req: Request,
-    res: Response<SuccessResponse<SeasonChampion[]> | ErrorResponse>
+    res: Response<SuccessResponse<SeasonChampion[]> | ErrorResponse>,
+    next: NextFunction
   ) => {
-    const champions = await getAllSeasonChampionsService();
+    try {
+      const champions = await getAllSeasonChampionsService();
 
-    if (!champions || champions.length === 0) {
-      throw new NotFoundError("No season champions found");
+      if (!champions || champions.length === 0) {
+        return next(new NotFoundError("No season champions found"));
+      }
+
+      res.status(200).json({ success: true, data: champions });
+    } catch (error) {
+      next(error);
     }
-
-    res.json({
-      success: true,
-      data: champions,
-    });
   }
 );
