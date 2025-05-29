@@ -64,32 +64,35 @@ export const saveAllSeasons = async (
     const mappedData = mapErgastData(allDriverStandings, allRaceResults);
 
     // Use Promise.all for concurrent database operations
-    await Promise.all([
-      prisma.driver.createMany({
-        data: mappedData.drivers,
-        skipDuplicates: true,
-      }),
-      prisma.team.createMany({
-        data: mappedData.teams,
-        skipDuplicates: true,
-      }),
-      prisma.circuit.createMany({
-        data: mappedData.circuits,
-        skipDuplicates: true,
-      }),
-      prisma.season.createMany({
-        data: mappedData.seasons,
-        skipDuplicates: true,
-      }),
-      prisma.race.createMany({
-        data: mappedData.races,
-        skipDuplicates: true,
-      }),
-      prisma.result.createMany({
-        data: mappedData.raceResults,
-        skipDuplicates: true,
-      }),
-    ]);
+    await prisma.driver.createMany({
+      data: mappedData.drivers,
+      skipDuplicates: true,
+    });
+
+    await prisma.team.createMany({
+      data: mappedData.teams,
+      skipDuplicates: true,
+    });
+
+    await prisma.circuit.createMany({
+      data: mappedData.circuits,
+      skipDuplicates: true,
+    });
+
+    await prisma.season.createMany({
+      data: mappedData.seasons,
+      skipDuplicates: true,
+    });
+
+    await prisma.race.createMany({
+      data: mappedData.races,
+      skipDuplicates: true,
+    });
+
+    await prisma.result.createMany({
+      data: mappedData.raceResults,
+      skipDuplicates: true,
+    });
 
     logger.info("Data import completed", {
       totalSeasons: mappedData.seasons.length,
@@ -119,14 +122,12 @@ export const saveAllSeasons = async (
 
 export const deleteAllData = async () => {
   try {
-    await Promise.all([
-      prisma.result.deleteMany(),
-      prisma.race.deleteMany(),
-      prisma.circuit.deleteMany(),
-      prisma.season.deleteMany(),
-      prisma.team.deleteMany(),
-      prisma.driver.deleteMany(),
-    ]);
+    await prisma.result.deleteMany();
+    await prisma.race.deleteMany();
+    await prisma.circuit.deleteMany();
+    await prisma.season.deleteMany();
+    await prisma.team.deleteMany();
+    await prisma.driver.deleteMany();
   } catch (error) {
     logger.error("Failed to delete existing data", { error });
     throw error;

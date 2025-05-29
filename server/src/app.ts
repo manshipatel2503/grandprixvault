@@ -20,7 +20,12 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 const corsOptions = {
-  origin: ["http://localhost:4300", "http://127.0.0.1:4300"],
+  origin: [
+    "http://localhost:4300",
+    "http://127.0.0.1:4300",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+  ],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
