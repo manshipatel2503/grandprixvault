@@ -1,0 +1,72 @@
+image: docker:20.10.16
+
+services:
+  - docker:20.10.16-dind
+
+variables:
+  AWS_DEFAULT_REGION: us-east-1 # Change this to your AWS region
+  ECR_REPOSITORY: grandprixvault # Change this to your ECR repository name
+
+stages:
+  - build
+  - push
+  - deploy
+
+before_script:
+  - apk add --no-cache curl python3 py3-pip
+  - pip install awscli
+  # - aws configure set aws_access_key_id ${AWS_ACCESS_KEY_ID}
+  # - aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
+  # - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
+
+build_client:
+  stage: build
+  script:
+    - cd ./client
+    - npm i && npm run test
+    # - docker build -t ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} -f client/Dockerfile .
+  only:
+    - main
+    - develop
+
+build_server:
+  stage: build
+  script:
+    - cd ./server
+    - npm i && npm run test
+    # - docker build -t ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} -f server/Dockerfile .
+  only:
+    - main
+    - develop
+# push_client:
+#   stage: push
+#   script:
+#     - docker tag ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/client:${CI_COMMIT_SHA}
+#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/client:${CI_COMMIT_SHA}
+#   only:
+#     - main
+#     - develop
+#   needs: build_client
+
+# push_server:
+#   stage: push
+#   script:
+#     - docker tag ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:${CI_COMMIT_SHA}
+#     - docker tag ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:latest
+#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:${CI_COMMIT_SHA}
+#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:latest
+#   only:
+#     - main
+#     - develop
+#   needs: build_server
+
+# deploy:
+#   stage: deploy
+#   script:
+#     - echo "Deploy to production server"
+#     # Add your deployment commands here
+#     # For example, using AWS ECS or EC2
+#   environment:
+#     name: production
+#   only:
+#     - main
