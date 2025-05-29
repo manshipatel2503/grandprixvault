@@ -3,26 +3,31 @@ image: node:20
 variables:
   AWS_DEFAULT_REGION: us-east-1 # Change this to your AWS region
   ECR_REPOSITORY: grandprixvault # Change this to your ECR repository name
-
+  SONAR_SCANNER_OPTS: "-Xmx1024m"
 stages:
-  - test
+  - test_and_coverage
   - build
   - push
   - deploy
 
-before_script:
-  # - apk add --no-cache curl python3 py3-pip
-  # - pip install awscli
-  # - aws configure set aws_access_key_id ${AWS_ACCESS_KEY_ID}
-  # - aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
-  # - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
-
 test_client:
-  stage: test
+  stage: test_and_coverage
+  before_script:
+    - npm install -g @sonar/scan
   script:
     - cd ./client
     - npm ci
+    - echo "executing tests...."
     - npm run test
+    - echo "running sonar scanner...."
+    - sonar-scanner
+      -Dsonar.organization=manshi-patel-2996
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend
+      -Dsonar.sources=src
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+      -Dsonar.host.url=https://sonarcloud.io
+      -Dsonar.token=$SONAR_TOKEN
   artifacts:
     when: always
     reports:
@@ -43,11 +48,23 @@ test_client:
       - node_modules/
 
 test_server:
-  stage: test
+  stage: test_and_coverage
+  before_script:
+    - npm install -g @sonar/scan
   script:
     - cd ./server
     - npm ci
+    - echo "executing tests...."
     - npm run test
+    - echo "running sonar scanner...."
+    - sonar-scanner
+      -Dsonar.organization=manshi-patel-2996
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend
+      -Dsonar.sources=src
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+      -Dsonar.host.url=https://sonarcloud.io
+      -Dsonar.token=$SONAR_TOKEN
   artifacts:
     when: always
     reports:

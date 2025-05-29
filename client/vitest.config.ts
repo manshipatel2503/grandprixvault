@@ -10,7 +10,7 @@ export default defineConfig({
     globals: true,
     coverage: {
       enabled: true,
-      reporter: ['cobertura'],
+      reporter: ['text', 'lcov','cobertura'],
       provider: 'istanbul',
       reportsDirectory: './coverage',
     },

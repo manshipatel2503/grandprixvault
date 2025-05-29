@@ -43,13 +43,5 @@ ENV NODE_ENV=production
 EXPOSE 3000
 
 # Create startup script
-RUN echo '#!/bin/sh\n\
-echo "Running database migrations..."\n\
-npm run db:deploy\n\
-echo "Running seed script..."\n\
-node build/scripts/seed.js\n\
-echo "Starting server..."\n\
-node build/index.js' > /app/start.sh && chmod +x /app/start.sh
+CMD ["sh", "-c", "npm run db:deploy && npm run seed && npm run start"]
 
-# Start the application
-CMD ["/app/start.sh"]
