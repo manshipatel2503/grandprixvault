@@ -32,7 +32,7 @@ export const getRaceWinnersByYearService = async (
   });
 
   const winners = races
-    .map((race) => {
+    .map((race: any) => {
       const winner = race.results[0];
       if (!winner?.driver || !winner?.team) return null;
 

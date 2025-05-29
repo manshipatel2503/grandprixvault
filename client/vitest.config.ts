@@ -8,6 +8,12 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
+    coverage: {
+      enabled: true,
+      reporter: ['cobertura'],
+      provider: 'istanbul',
+      reportsDirectory: './coverage',
+    },
   },
   resolve: {
     alias: {

@@ -13,6 +13,8 @@ RUN npm ci
 # Copy source code
 COPY . .
 
+RUN npx prisma generate
+
 # Build application
 RUN npm run build
 
@@ -29,12 +31,10 @@ COPY package*.json ./
 RUN npm ci --only=production
 
 # Copy built application from builder stage
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/build ./build
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts ./scripts
 
-# Generate Prisma client
-RUN npx prisma generate
 
 # Set environment variables
 ENV NODE_ENV=production
@@ -45,11 +45,11 @@ EXPOSE 3000
 # Create startup script
 RUN echo '#!/bin/sh\n\
 echo "Running database migrations..."\n\
-npx prisma migrate deploy\n\
+npm run db:deploy\n\
 echo "Running seed script..."\n\
-node dist/scripts/seed.js\n\
+node build/scripts/seed.js\n\
 echo "Starting server..."\n\
-node dist/index.js' > /app/start.sh && chmod +x /app/start.sh
+node build/index.js' > /app/start.sh && chmod +x /app/start.sh
 
 # Start the application
 CMD ["/app/start.sh"]

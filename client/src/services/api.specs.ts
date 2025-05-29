@@ -20,6 +20,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   mockedToast.mockReset();
+  vi.clearAllTimers();
 });
 
 afterAll(() => {
@@ -28,9 +29,11 @@ afterAll(() => {
 });
 
 describe('api.ts interceptor error handling', () => {
+  const baseUrl = 'http://localhost:3000'; // Updated to match VITE_API_URL
+
   it('shows debounced toast on 404 error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Resource not found' }, { status: 404 })
       )
     );
@@ -50,7 +53,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('does not show toast again within debounce time', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Still not found' }, { status: 404 })
       )
     );
@@ -72,11 +75,23 @@ describe('api.ts interceptor error handling', () => {
     }
 
     expect(mockedToast).toHaveBeenCalledTimes(1);
+
+    // Advance timers past debounce time
+    vi.advanceTimersByTime(3000);
+
+    // Try again after debounce time
+    try {
+      await api.get('/test');
+    } catch {
+      // Error is expected and handled by the interceptor
+    }
+
+    expect(mockedToast).toHaveBeenCalledTimes(2);
   });
 
   it('handles 400 Bad Request error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Invalid request' }, { status: 400 })
       )
     );
@@ -96,7 +111,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('handles 401 Unauthorized error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Authentication required' }, { status: 401 })
       )
     );
@@ -116,7 +131,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('handles 403 Forbidden error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Access denied' }, { status: 403 })
       )
     );
@@ -136,7 +151,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('handles 429 Too Many Requests error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Rate limit exceeded' }, { status: 429 })
       )
     );
@@ -156,7 +171,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('handles 500 Internal Server Error', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Server error' }, { status: 500 })
       )
     );
@@ -176,7 +191,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('handles unexpected status codes', async () => {
     server.use(
-      http.get('http://localhost:4000/test', () =>
+      http.get(`${baseUrl}/test`, () =>
         HttpResponse.json({ message: 'Custom error' }, { status: 418 })
       )
     );
@@ -196,9 +211,7 @@ describe('api.ts interceptor error handling', () => {
 
   it('successfully makes a GET request', async () => {
     const mockData = { data: 'test' };
-    server.use(
-      http.get('http://localhost:4000/test', () => HttpResponse.json(mockData, { status: 200 }))
-    );
+    server.use(http.get(`${baseUrl}/test`, () => HttpResponse.json(mockData, { status: 200 })));
 
     const response = await api.get('/test');
     expect(response.data).toEqual(mockData);

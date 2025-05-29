@@ -4,3 +4,5 @@ node_modules
 generated/prisma/
 build
 logs
+coverage
+junit.xml

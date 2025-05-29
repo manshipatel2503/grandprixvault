@@ -1,13 +1,11 @@
 image: node:20
 
-services:
-  - docker:20.10.16-dind
-
 variables:
   AWS_DEFAULT_REGION: us-east-1 # Change this to your AWS region
   ECR_REPOSITORY: grandprixvault # Change this to your ECR repository name
 
 stages:
+  - test
   - build
   - push
   - deploy
@@ -19,25 +17,84 @@ before_script:
   # - aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
   # - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
 
-build_client:
-  stage: build
+test_client:
+  stage: test
   script:
     - cd ./client
-    - npm i && npm run test
-    # - docker build -t ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} -f client/Dockerfile .
+    - npm ci
+    - npm run test
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: client/coverage/cobertura-coverage.xml
+    paths:
+      - client/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   only:
     - main
     - develop
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
 
-build_server:
-  stage: build
+test_server:
+  stage: test
   script:
     - cd ./server
-    - npm i && npm run test
-    # - docker build -t ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} -f server/Dockerfile .
+    - npm ci
+    - npm run test
+  artifacts:
+    when: always
+    reports:
+      junit: server/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: server/coverage/cobertura-coverage.xml
+    paths:
+      - server/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   only:
     - main
     - develop
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+
+build_client:
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  stage: build
+  script:
+    - echo "client build"
+    - docker build -t ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} -f client/Dockerfile ./client
+  only:
+    - main
+    - develop
+  needs:
+    - test_client
+
+build_server:
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  stage: build
+  script:
+    - echo "server build"
+    - docker build -t ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} -f server/Dockerfile ./server
+  only:
+    - main
+    - develop
+  needs:
+    - test_server
 # push_client:
 #   stage: push
 #   script:
