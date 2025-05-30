@@ -12,14 +12,13 @@ stages:
 
 test_client:
   stage: test_and_coverage
-  before_script:
-    - npm install -g @sonar/scan
   script:
     - cd ./client
     - npm ci
     - echo "executing tests...."
     - npm run test
     - echo "running sonar scanner...."
+    - npm install -g @sonar/scan
     - sonar-scanner
       -Dsonar.organization=manshi-patel-2996
       -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend
@@ -49,14 +48,13 @@ test_client:
 
 test_server:
   stage: test_and_coverage
-  before_script:
-    - npm install -g @sonar/scan
   script:
     - cd ./server
     - npm ci
     - echo "executing tests...."
     - npm run test
     - echo "running sonar scanner...."
+    - npm install -g @sonar/scan
     - sonar-scanner
       -Dsonar.organization=manshi-patel-2996
       -Dsonar.projectKey=manshi-patel-2996_grandprix-backend
