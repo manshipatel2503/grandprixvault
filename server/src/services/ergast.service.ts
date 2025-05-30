@@ -1,9 +1,14 @@
 import { mapErgastData } from "../mapper/ergast.mapper";
-import { RaceTable, StandingsTable } from "../types";
-import { fetchDriverStandings, fetchRaceResults, getSeasons } from "../utils";
-import prisma from "../libs/prisma";
+import { RaceTable, StandingsTable } from "../types/ergast.types";
+import {
+  fetchDriverStandings,
+  fetchRaceResults,
+  getSeasons,
+} from "../utils/ergast.api";
+import prisma from "../connections/prisma";
 import { delay } from "../utils/common-utils";
 import logger from "../config/logger";
+import { API_DELAY } from "../constant";
 
 export interface SaveSeasonsResult {
   totalSeasonsProcessed: number;
@@ -39,7 +44,6 @@ export const saveAllSeasons = async (
   toYear: number
 ): Promise<SaveSeasonsResult> => {
   logger.info("Starting data import", { fromYear, toYear });
-
   const seasonsToFetch = await getSeasons(fromYear, toYear);
 
   const existingSeasons = await prisma.season.findMany({
@@ -68,7 +72,7 @@ export const saveAllSeasons = async (
       );
       allDriverStandings.push(driverStandingsData);
       allRaceResults.push(raceResultsData);
-      await delay(3000);
+      await delay(API_DELAY);
     } catch (error) {
       logger.error("Failed to save data for season", { year, error });
       errors.push({ year, error: error as Error });
