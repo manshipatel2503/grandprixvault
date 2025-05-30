@@ -43,6 +43,9 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile.local
+    volumes:
+      - ./server:/app     
+      - /app/node_modules
     ports:
       - "3000:4000"
     depends_on:
@@ -72,6 +75,9 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile.local
+    volumes:
+      - ./client:/app       
+      - /app/node_modules    
     ports:
       - "4300:4300"
     depends_on:

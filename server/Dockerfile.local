@@ -13,6 +13,8 @@ RUN npm ci
 # Copy source code
 COPY . .
 
+RUN npx prisma generate
+
 RUN npm run build
 
 # Expose the port the server listens on

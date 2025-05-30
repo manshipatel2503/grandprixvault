@@ -23,6 +23,7 @@ type MockPrismaClient = {
   season: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
     deleteMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
+    findMany: jest.Mock<() => Promise<Array<{ year: number }>>>;
   };
   race: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
@@ -51,6 +52,7 @@ jest.mock("../../libs/prisma", () => {
     season: {
       createMany: jest.fn(),
       deleteMany: jest.fn(),
+      findMany: jest.fn(),
     },
     race: {
       createMany: jest.fn(),
@@ -91,6 +93,13 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
+
+    // Mock no existing seasons
+    (
+      prisma.season.findMany as unknown as jest.Mock<
+        () => Promise<Array<{ year: number }>>
+      >
+    ).mockResolvedValue([]);
 
     const mockStandingsTable: StandingsTable = {
       season: "2020",
@@ -284,7 +293,7 @@ describe("saveAllSeasons", () => {
       totalRacesSaved: 1,
       totalResultsSaved: 1,
       years: [2020],
-      message: "Seasons data successfully saved to the database.",
+      message: "New seasons successfully saved to the database.",
     });
   });
 
@@ -292,6 +301,13 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
+
+    // Mock no existing seasons
+    (
+      prisma.season.findMany as unknown as jest.Mock<
+        () => Promise<Array<{ year: number }>>
+      >
+    ).mockResolvedValue([]);
 
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
@@ -328,7 +344,7 @@ describe("saveAllSeasons", () => {
       totalRacesSaved: 0,
       totalResultsSaved: 0,
       years: [],
-      message: "Seasons data successfully saved to the database.",
+      message: "No new seasons to import.",
       errors: [{ year: 2020, error: expect.any(Error) }],
     });
   });
@@ -337,6 +353,13 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
+
+    // Mock no existing seasons
+    (
+      prisma.season.findMany as unknown as jest.Mock<
+        () => Promise<Array<{ year: number }>>
+      >
+    ).mockResolvedValue([]);
 
     const mockStandingsTable: StandingsTable = {
       season: "2020",
@@ -401,6 +424,7 @@ describe("saveAllSeasons", () => {
       })
     );
   });
+
 });
 
 describe("deleteAllData", () => {

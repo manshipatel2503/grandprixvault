@@ -39,7 +39,23 @@ export const saveAllSeasons = async (
   toYear: number
 ): Promise<SaveSeasonsResult> => {
   logger.info("Starting data import", { fromYear, toYear });
-  const seasons = await getSeasons(fromYear, toYear);
+
+  const seasonsToFetch = await getSeasons(fromYear, toYear);
+
+  const existingSeasons = await prisma.season.findMany({
+    where: {
+      year: {
+        in: seasonsToFetch,
+      },
+    },
+    select: {
+      year: true,
+    },
+  });
+
+  const existingYears = new Set(existingSeasons.map((s) => s.year));
+  const seasons = seasonsToFetch.filter((year) => !existingYears.has(year));
+  logger.info("Seasons to import (excluding existing)", { seasons });
 
   const allDriverStandings = [];
   const allRaceResults = [];
@@ -60,10 +76,8 @@ export const saveAllSeasons = async (
   }
 
   try {
-    await deleteAllData();
     const mappedData = mapErgastData(allDriverStandings, allRaceResults);
 
-    // Use Promise.all for concurrent database operations
     await prisma.driver.createMany({
       data: mappedData.drivers,
       skipDuplicates: true,
@@ -111,7 +125,10 @@ export const saveAllSeasons = async (
       totalRacesSaved: mappedData.races.length,
       totalResultsSaved: mappedData.raceResults.length,
       years: mappedData.seasons.map((s) => s.year),
-      message: "Seasons data successfully saved to the database.",
+      message:
+        mappedData.seasons.length > 0
+          ? "New seasons successfully saved to the database."
+          : "No new seasons to import.",
       ...(errors.length > 0 && { errors }),
     };
   } catch (error) {
@@ -119,6 +136,7 @@ export const saveAllSeasons = async (
     throw error;
   }
 };
+
 
 export const deleteAllData = async () => {
   try {

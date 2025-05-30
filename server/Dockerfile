@@ -43,5 +43,5 @@ ENV NODE_ENV=production
 EXPOSE 3000
 
 # Create startup script
-CMD ["sh", "-c", "npm run db:deploy && npm run seed && npm run start"]
+CMD ["sh", "-c", "npm run db:deploy && npm run seed && npm run serve"]
 

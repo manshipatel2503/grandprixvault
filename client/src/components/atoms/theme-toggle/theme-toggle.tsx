@@ -8,13 +8,12 @@ export const ThemeToggle = () => {
   return (
     <Button
       onClick={toggleTheme}
-      variant="secondary"
       size="sm"
       ariaLabel={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
-      className="p-2"
+      className="p-2 bg-brand-black opacity-80"
     >
       {theme === 'light' ? (
-        <Moon className="h-5 w-5" aria-hidden="true" />
+        <Moon className="h-5 w-5 " aria-hidden="true" />
       ) : (
         <Sun className="h-5 w-5" aria-hidden="true" />
       )}
