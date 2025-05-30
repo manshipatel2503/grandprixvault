@@ -3,7 +3,7 @@ import express from "express";
 import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import cors from "cors";
-import { raceRoutes, seasonRoutes } from "./api/routes";
+import { raceRoutes, seasonRoutes } from "./routes";
 import {
   asyncHandler,
   errorHandler,

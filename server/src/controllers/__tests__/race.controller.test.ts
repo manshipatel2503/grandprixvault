@@ -1,11 +1,11 @@
 import { getRaceWinnersByYear } from "../race.controller";
-import { getRaceWinnersByYearService } from "../../../services";
-import { BadRequestError, NotFoundError } from "../../../utils/errors/AppError";
+import { getRaceWinnersByYearService } from "../../services";
+import { BadRequestError, NotFoundError } from "../../utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
-import { RaceWinner } from "../../../types";
+import { RaceWinner } from "../../types";
 
 // Mock the service
-jest.mock("../../../services", () => ({
+jest.mock("../../services/race.service", () => ({
   getRaceWinnersByYearService: jest.fn(),
 }));
 
@@ -82,7 +82,6 @@ describe("Race Controller", () => {
         driverName: "Lewis Hamilton",
         constructorId: "team1",
         constructorName: "Mercedes",
-        constructorUrl: "http://mercedes.com",
         raceName: "British Grand Prix",
         raceDate: "2023-07-09T14:00:00.000Z",
         position: 1,
@@ -94,7 +93,6 @@ describe("Race Controller", () => {
           city: "Silverstone",
           latitude: 52.0786,
           longitude: -1.0169,
-          url: "http://silverstone.com",
         },
       },
     ];
