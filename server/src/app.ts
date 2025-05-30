@@ -11,26 +11,13 @@ import {
 } from "./api/middlewares/error.middleware";
 import { saveAllSeasons } from "./services/ergast.service";
 import { swaggerSpec } from "./config/swagger";
-import { apiLimiter, helmetConfig } from "./security";
+import { apiLimiter, helmetConfig } from "./middleware";
+import { corsOptions } from "./config/cors.config";
 import { performHealthCheck } from "./services/health.service";
 
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 3000;
-
-const corsOptions = {
-  origin: [
-    "http://localhost:4300",
-    "http://127.0.0.1:4300",
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true,
-  optionsSuccessStatus: 200,
-};
 
 app.use(cors(corsOptions));
 
@@ -41,7 +28,6 @@ app.use(express.json());
 app.use("/api/", apiLimiter);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-
 app.get(
   "/health",
   asyncHandler(async (req, res) => {
