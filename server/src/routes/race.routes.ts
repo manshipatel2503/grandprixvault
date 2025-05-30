@@ -4,7 +4,7 @@ import {
   RaceYearParams,
   RaceWinnersResponse,
   ErrorResponse,
-} from "../../types/api.types";
+} from "../types/api.types";
 
 const router = express.Router();
 

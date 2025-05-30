@@ -38,7 +38,7 @@ type MockRace = {
 };
 
 // Mock dependencies with proper types
-jest.mock("../../libs/prisma", () => ({
+jest.mock("../../connections/prisma", () => ({
   race: {
     findMany: jest.fn<() => Promise<MockRace[]>>(),
   },
@@ -58,7 +58,6 @@ describe("Race Service", () => {
     driverName: "John Doe",
     constructorId: "team1",
     constructorName: "Test Team",
-    constructorUrl: "http://test-team.com",
     raceName: "Test Grand Prix",
     raceDate: "2023-01-01T00:00:00.000Z",
     position: 1,
@@ -70,7 +69,6 @@ describe("Race Service", () => {
       city: "Test City",
       latitude: 0,
       longitude: 0,
-      url: "http://test-circuit.com",
     },
   };
 

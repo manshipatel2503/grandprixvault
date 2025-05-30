@@ -1,12 +1,12 @@
 import { NextFunction, Request, Response } from "express";
-import { getAllSeasonChampionsService } from "../../services";
+import { getAllSeasonChampionsService } from "../services";
 import {
   SeasonChampion,
   SuccessResponse,
   ErrorResponse,
-} from "../../types/api.types";
-import { NotFoundError } from "../../utils/errors/AppError";
-import { asyncHandler } from "../middlewares/error.middleware";
+} from "../types/api.types";
+import { NotFoundError } from "../utils/app-error-utils";
+import { asyncHandler } from "../middleware/error.middleware";
 
 export const getAllSeasonChampions = asyncHandler(
   async (

@@ -35,7 +35,7 @@ type MockPrismaClient = {
   };
 };
 
-jest.mock("../../libs/prisma", () => {
+jest.mock("../../connections/prisma", () => {
   const mockPrisma: MockPrismaClient = {
     driver: {
       createMany: jest.fn(),
@@ -422,7 +422,6 @@ describe("saveAllSeasons", () => {
       })
     );
   });
-
 });
 
 describe("deleteAllData", () => {
