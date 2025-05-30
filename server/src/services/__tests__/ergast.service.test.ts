@@ -1,11 +1,11 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
-import prisma from "../../libs/prisma";
-import * as utils from "../../utils";
+import prisma from "../../connections/prisma";
+import * as utils from "../../utils/ergast.api";
 import logger from "../../config/logger";
 import { saveAllSeasons, deleteAllData } from "../ergast.service";
 import { mapErgastData } from "../../mapper/ergast.mapper";
-import { RaceTable, StandingsTable } from "../../types";
+import { RaceTable, StandingsTable } from "../../types/ergast.types";
 
 type MockPrismaClient = {
   driver: {
@@ -70,8 +70,7 @@ jest.mock("../../libs/prisma", () => {
   };
 });
 
-jest.mock("../../utils");
-
+jest.mock("../../utils/ergast.api");
 jest.mock("../../config/logger", () => ({
   __esModule: true,
   default: {
@@ -81,7 +80,6 @@ jest.mock("../../config/logger", () => ({
     debug: jest.fn(),
   },
 }));
-
 jest.mock("../../mapper/ergast.mapper");
 
 describe("saveAllSeasons", () => {

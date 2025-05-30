@@ -1,6 +1,7 @@
 import { getRedisClient } from "../config/redis";
-import prisma from "../libs/prisma";
+import prisma from "../connections/prisma";
 import logger from "../config/logger";
+import axios from "axios";
 
 interface HealthStatus {
   status: "healthy" | "unhealthy";
@@ -12,6 +13,7 @@ interface HealthCheckResponse {
   server: HealthStatus;
   redis: HealthStatus;
   database: HealthStatus;
+  ergastApi: HealthStatus;
   overall: "healthy" | "unhealthy";
 }
 
@@ -60,10 +62,34 @@ export const checkServerHealth = (): HealthStatus => {
   };
 };
 
+export const checkErgastApiHealth = async (): Promise<HealthStatus> => {
+  try {
+    const response = await axios.get("http://ergast.com/api/f1/current.json");
+
+    if (response.status === 200) {
+      return {
+        status: "healthy",
+        message: "Ergast API is accessible",
+        timestamp: new Date().toISOString(),
+      };
+    }
+
+    throw new Error(`Unexpected status code: ${response.status}`);
+  } catch (error) {
+    logger.error("Ergast API health check failed", { error });
+    return {
+      status: "unhealthy",
+      message: "Ergast API is not accessible",
+      timestamp: new Date().toISOString(),
+    };
+  }
+};
+
 export const performHealthCheck = async (): Promise<HealthCheckResponse> => {
-  const [redisHealth, databaseHealth] = await Promise.all([
+  const [redisHealth, databaseHealth, ergastApiHealth] = await Promise.all([
     checkRedisHealth(),
     checkDatabaseHealth(),
+    checkErgastApiHealth(),
   ]);
 
   const serverHealth = checkServerHealth();
@@ -71,7 +97,8 @@ export const performHealthCheck = async (): Promise<HealthCheckResponse> => {
   const overall =
     redisHealth.status === "healthy" &&
     databaseHealth.status === "healthy" &&
-    serverHealth.status === "healthy"
+    serverHealth.status === "healthy" &&
+    ergastApiHealth.status === "healthy"
       ? "healthy"
       : "unhealthy";
 
@@ -79,6 +106,7 @@ export const performHealthCheck = async (): Promise<HealthCheckResponse> => {
     server: serverHealth,
     redis: redisHealth,
     database: databaseHealth,
+    ergastApi: ergastApiHealth,
     overall,
   };
 };
