@@ -8,7 +8,7 @@ import {
   asyncHandler,
   errorHandler,
   notFoundHandler,
-} from "./api/middlewares/error.middleware";
+} from "./middleware/error.middleware";
 import { saveAllSeasons } from "./services/ergast.service";
 import { swaggerSpec } from "./config/swagger";
 import { apiLimiter, helmetConfig } from "./middleware";
