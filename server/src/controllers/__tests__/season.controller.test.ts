@@ -1,8 +1,8 @@
 import { getAllSeasonChampions } from "../season.controller";
-import * as seasonService from "../../../services/season.service";
-import { NotFoundError } from "../../../utils/errors/AppError";
+import * as seasonService from "../../services";
+import { NotFoundError } from "../../utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
-import { SeasonChampion } from "../../../types";
+import { SeasonChampion } from "../../types";
 
 describe("Season Controller", () => {
   let mockReq: Partial<Request>;
