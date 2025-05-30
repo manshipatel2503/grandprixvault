@@ -3,9 +3,10 @@ import {
   AppError,
   BadRequestError,
   InternalServerError,
-} from "../../utils/errors/AppError";
-import { ErrorResponse } from "../../types/api.types";
-import logger from "../../config/logger";
+  NotFoundError,
+} from "../utils/app-error-utils";
+import { ErrorResponse } from "../types/api.types";
+import logger from "../config/logger";
 import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
 

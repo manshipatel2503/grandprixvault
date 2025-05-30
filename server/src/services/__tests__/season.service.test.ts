@@ -26,7 +26,7 @@ type MockSeason = {
 };
 
 // Mock dependencies with proper types
-jest.mock("../../libs/prisma", () => ({
+jest.mock("../../connections/prisma", () => ({
   season: {
     findMany: jest.fn<() => Promise<MockSeason[]>>(),
   },
