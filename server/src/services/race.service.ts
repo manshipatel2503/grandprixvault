@@ -1,4 +1,4 @@
-import prisma from "../libs/prisma";
+import prisma from "../connections/prisma";
 import { RaceWinner } from "../types";
 import { getCachedData, setCachedData } from "./cache.service";
 

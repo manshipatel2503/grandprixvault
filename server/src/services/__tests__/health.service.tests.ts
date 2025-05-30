@@ -6,7 +6,7 @@ import {
 } from "../health.service";
 
 import { getRedisClient } from "../../config/redis";
-import prisma from "../../libs/prisma";
+import prisma from "../../connections/prisma";
 import logger from "../../config/logger";
 
 jest.mock("../../config/redis");

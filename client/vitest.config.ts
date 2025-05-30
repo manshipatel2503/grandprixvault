@@ -15,7 +15,7 @@ export default defineConfig({
       reportsDirectory: './coverage',
       exclude:[
         ...configDefaults.exclude, 
-        'src/config/*',
+        'src/provider/*',
         'src/styles/**',
         'src/main.tsx'
       ]
