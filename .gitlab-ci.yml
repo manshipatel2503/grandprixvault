@@ -7,7 +7,7 @@ variables:
 stages:
   - test_and_coverage
   - build
-  - push
+  # - push
   - deploy
 
 test_client:
@@ -110,35 +110,30 @@ build_server:
     - develop
   needs:
     - test_server
-# push_client:
-#   stage: push
-#   script:
-#     - docker tag ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/client:${CI_COMMIT_SHA}
-#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/client:${CI_COMMIT_SHA}
-#   only:
-#     - main
-#     - develop
-#   needs: build_client
+deploy_client:
+  image: docker:git
+  services:
+    - docker:dind
+  stage: deploy
+  script:
+    - cd ./client
+    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
+    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA . 
+    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA
+  needs: 
+    - build_client
+  when: manual
 
-# push_server:
-#   stage: push
-#   script:
-#     - docker tag ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:${CI_COMMIT_SHA}
-#     - docker tag ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:latest
-#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:${CI_COMMIT_SHA}
-#     - docker push ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY}/server:latest
-#   only:
-#     - main
-#     - develop
-#   needs: build_server
-
-# deploy:
-#   stage: deploy
-#   script:
-#     - echo "Deploy to production server"
-#     # Add your deployment commands here
-#     # For example, using AWS ECS or EC2
-#   environment:
-#     name: production
-#   only:
-#     - main
+deploy_server:
+  image: docker:git
+  services:
+    - docker:dind
+  stage: deploy
+  script:
+    - cd ./server
+    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
+    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA .
+    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA
+  needs: 
+    - build_server
+  when: manual
