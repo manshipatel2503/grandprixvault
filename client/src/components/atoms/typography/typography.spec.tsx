@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Typography } from './Typography';
+import { Typography, type TypographyVariant } from './Typography';
 
 describe('<Typography />', () => {
   test.each([
@@ -12,7 +12,7 @@ describe('<Typography />', () => {
     ['small', 'p', 'text-sm font-normal'],
     ['muted', 'p', 'text-sm text-muted-foreground'],
   ])('renders %s variant as <%s> with correct class', (variant, expectedTag, expectedClass) => {
-    render(<Typography variant={variant as any}>Test Content</Typography>);
+    render(<Typography variant={variant as TypographyVariant}>Test Content</Typography>);
     const element = screen.getByText('Test Content');
     expect(element.tagName.toLowerCase()).toBe(expectedTag);
     expect(element).toHaveClass(expectedClass);

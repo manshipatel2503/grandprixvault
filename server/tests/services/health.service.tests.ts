@@ -3,11 +3,11 @@ import {
   checkDatabaseHealth,
   checkServerHealth,
   performHealthCheck,
-} from "../health.service";
+} from "../../src/services/health.service";
 
-import { getRedisClient } from "../../config/redis";
-import prisma from "../../connections/prisma";
-import logger from "../../config/logger";
+import { getRedisClient } from "../../src/config/redis";
+import prisma from "../../src/connections/prisma";
+import logger from "../../src/config/logger";
 
 jest.mock("../../config/redis");
 jest.mock("../../libs/prisma");

@@ -27,6 +27,6 @@
     "allowImportingTsExtensions": false,
     "noEmit": false
   },
-  "include": ["./src/**/*"],
+  "include": ["./src/**/*", "tests/controllers/race.controller.test.ts", "tests/services/cache.service.test.ts", "tests/services/ergast.service.test.ts", "tests/services/health.service.tests.ts", "tests/services/race.service.test.ts", "tests/services/season.service.test.ts"],
   "exclude": ["./node_modules", "./generated", "./prisma"]
 }

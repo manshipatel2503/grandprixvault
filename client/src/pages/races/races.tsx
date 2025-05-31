@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useParams, useLocation } from 'react-router-dom';
-import { DataTable, type TableColumn } from '@/components/organisms/data-table/data-table';
+import { DataTable, type TableColumn } from '@/components/organisms/data-table/DataTable';
 import type { Circuit, RaceWinner, SeasonChampion } from '@/types/api';
 import { Trophy, Flag, ExternalLink } from 'lucide-react';
 import { Typography } from '@/components/atoms/typography/Typography';

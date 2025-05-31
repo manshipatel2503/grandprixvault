@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Layout } from './layout';
+import { Layout } from './Layout';
 import { BrowserRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
