@@ -9,6 +9,7 @@ import {
   fetchSeasonData,
 } from "../../src/services/ergast.service";
 import { mapErgastData } from "../../src/mapper/ergast.mapper";
+import { mockStandingsTable, mockRaceTable } from "../__mocks__/ergast.mock";
 import { RaceTable, StandingsTable } from "../../src/types/ergast.types";
 
 type MockPrismaClient = {
@@ -95,114 +96,17 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
-
-    // Mock no existing seasons
     (
       prisma.season.findMany as unknown as jest.Mock<
         () => Promise<Array<{ year: number }>>
       >
     ).mockResolvedValue([]);
-
-    const mockStandingsTable: StandingsTable = {
-      season: "2020",
-      StandingsLists: [
-        {
-          season: "2020",
-          round: "1",
-          DriverStandings: [
-            {
-              position: "1",
-              positionText: "1",
-              points: "347",
-              wins: "11",
-              Driver: {
-                driverId: "hamilton",
-                permanentNumber: "44",
-                code: "HAM",
-                url: "http://en.wikipedia.org/wiki/Lewis_Hamilton",
-                givenName: "Lewis",
-                familyName: "Hamilton",
-                dateOfBirth: "1985-01-07",
-                nationality: "British",
-              },
-              Constructors: [
-                {
-                  constructorId: "mercedes",
-                  url: "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
-                  name: "Mercedes",
-                  nationality: "German",
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
-    const mockRaceTable: RaceTable = {
-      season: "2020",
-      Races: [
-        {
-          season: "2020",
-          round: "1",
-          url: "http://en.wikipedia.org/wiki/2020_Austrian_Grand_Prix",
-          raceName: "Austrian Grand Prix",
-          Circuit: {
-            circuitId: "red_bull_ring",
-            url: "http://en.wikipedia.org/wiki/Red_Bull_Ring",
-            circuitName: "Red Bull Ring",
-            Location: {
-              lat: "47.2197",
-              long: "14.7647",
-              locality: "Spielberg",
-              country: "Austria",
-            },
-          },
-          date: "2020-07-05",
-          time: "13:10:00Z",
-          Results: [
-            {
-              number: "44",
-              position: "1",
-              positionText: "1",
-              points: "25",
-              Driver: {
-                driverId: "hamilton",
-                permanentNumber: "44",
-                code: "HAM",
-                url: "http://en.wikipedia.org/wiki/Lewis_Hamilton",
-                givenName: "Lewis",
-                familyName: "Hamilton",
-                dateOfBirth: "1985-01-07",
-                nationality: "British",
-              },
-              Constructor: {
-                constructorId: "mercedes",
-                url: "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
-                name: "Mercedes",
-                nationality: "German",
-              },
-              grid: "1",
-              laps: "71",
-              status: "Finished",
-              Time: {
-                millis: "1:22:50.683",
-                time: "+0.699",
-              },
-            },
-          ],
-        },
-      ],
-    };
-
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockResolvedValue(mockStandingsTable);
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockResolvedValue(mockRaceTable);
-
-    // Mock the mapper to return mapped data arrays
     (mapErgastData as jest.Mock).mockReturnValue({
       drivers: [
         {
@@ -252,7 +156,6 @@ describe("saveAllSeasons", () => {
         },
       ],
     });
-
     (
       prisma.driver.createMany as jest.Mock<() => Promise<{ count: number }>>
     ).mockResolvedValue({ count: 1 });
@@ -303,22 +206,17 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
-
-    // Mock no existing seasons
     (
       prisma.season.findMany as unknown as jest.Mock<
         () => Promise<Array<{ year: number }>>
       >
     ).mockResolvedValue([]);
-
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockRejectedValue(new Error("API error"));
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockRejectedValue(new Error("API error"));
-
-    // Mock the mapper to return empty data since fetch failed
     (mapErgastData as jest.Mock).mockReturnValue({
       drivers: [],
       teams: [],
@@ -355,31 +253,17 @@ describe("saveAllSeasons", () => {
     (utils.getSeasons as jest.Mock<() => Promise<number[]>>).mockResolvedValue([
       2020,
     ]);
-
-    // Mock no existing seasons
     (
       prisma.season.findMany as unknown as jest.Mock<
         () => Promise<Array<{ year: number }>>
       >
     ).mockResolvedValue([]);
-
-    const mockStandingsTable: StandingsTable = {
-      season: "2020",
-      StandingsLists: [],
-    };
-
-    const mockRaceTable: RaceTable = {
-      season: "2020",
-      Races: [],
-    };
-
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockResolvedValue(mockStandingsTable);
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockResolvedValue(mockRaceTable);
-
     (mapErgastData as jest.Mock).mockReturnValue({
       drivers: [
         {
@@ -412,7 +296,6 @@ describe("saveAllSeasons", () => {
         },
       ],
     });
-
     (
       prisma.driver.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
     ).mockRejectedValue(new Error("Database error"));
@@ -485,68 +368,6 @@ describe("fetchSeasonData", () => {
   });
 
   it("should fetch both driver standings and race results for a given year", async () => {
-    const mockStandingsTable: StandingsTable = {
-      season: "2020",
-      StandingsLists: [
-        {
-          season: "2020",
-          round: "1",
-          DriverStandings: [
-            {
-              position: "1",
-              positionText: "1",
-              points: "347",
-              wins: "11",
-              Driver: {
-                driverId: "hamilton",
-                permanentNumber: "44",
-                code: "HAM",
-                url: "http://en.wikipedia.org/wiki/Lewis_Hamilton",
-                givenName: "Lewis",
-                familyName: "Hamilton",
-                dateOfBirth: "1985-01-07",
-                nationality: "British",
-              },
-              Constructors: [
-                {
-                  constructorId: "mercedes",
-                  url: "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
-                  name: "Mercedes",
-                  nationality: "German",
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
-    const mockRaceTable: RaceTable = {
-      season: "2020",
-      Races: [
-        {
-          season: "2020",
-          round: "1",
-          url: "http://en.wikipedia.org/wiki/2020_Austrian_Grand_Prix",
-          raceName: "Austrian Grand Prix",
-          Circuit: {
-            circuitId: "red_bull_ring",
-            url: "http://en.wikipedia.org/wiki/Red_Bull_Ring",
-            circuitName: "Red Bull Ring",
-            Location: {
-              lat: "47.2197",
-              long: "14.7647",
-              locality: "Spielberg",
-              country: "Austria",
-            },
-          },
-          date: "2020-07-05",
-          time: "13:10:00Z",
-          Results: [],
-        },
-      ],
-    };
-
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockResolvedValue(mockStandingsTable);
@@ -586,15 +407,10 @@ describe("fetchSeasonData", () => {
   });
 
   it("should handle errors when fetching race results", async () => {
-    const mockStandingsTable: StandingsTable = {
-      season: "2020",
-      StandingsLists: [],
-    };
-    const error = new Error("API Error");
-
     (
       utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
     ).mockResolvedValue(mockStandingsTable);
+    const error = new Error("API Error");
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockRejectedValue(error);
