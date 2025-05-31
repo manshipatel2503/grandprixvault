@@ -1,0 +1,25 @@
+# Build stage
+FROM node:20-alpine AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+RUN npx prisma generate
+
+RUN npm run build
+
+# Expose the port the server listens on
+EXPOSE 4000
+
+# Default command
+CMD ["sh", "-c", "npm run db:deploy && npm run seed && npm run start"]
+

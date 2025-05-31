@@ -1,0 +1,165 @@
+import { mapErgastData } from "../mapper/ergast.mapper";
+import { RaceTable, StandingsTable } from "../types/ergast.types";
+import {
+  fetchDriverStandings,
+  fetchRaceResults,
+  getSeasons,
+} from "../utils/ergast.api";
+import prisma from "../connections/prisma";
+import { delay } from "../utils/common-utils";
+import logger from "../config/logger";
+import { API_DELAY } from "../constant";
+
+export interface SaveSeasonsResult {
+  totalSeasonsProcessed: number;
+  totalDriversSaved: number;
+  totalTeamsSaved: number;
+  totalCircuitsSaved: number;
+  totalRacesSaved: number;
+  totalResultsSaved: number;
+  years: number[];
+  message: string;
+  errors?: Array<{ year: number; error: Error }>;
+}
+
+export const fetchSeasonData = async (
+  year: number
+): Promise<{
+  driverStandingsData: StandingsTable;
+  raceResultsData: RaceTable;
+}> => {
+  try {
+    const driverStandingsData = await fetchDriverStandings(year);
+    logger.info("Fetching data for year", { year });
+
+    const raceResultsData = await fetchRaceResults(year);
+
+    return {
+      driverStandingsData,
+      raceResultsData,
+    };
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("driver standings")) {
+      logger.error("Failed to fetch driver standings", { error, year });
+    } else {
+      logger.error("Failed to fetch race results", { error, year });
+    }
+    throw error;
+  }
+};
+
+export const saveAllSeasons = async (
+  fromYear: number,
+  toYear: number
+): Promise<SaveSeasonsResult> => {
+  logger.info("Starting data import", { fromYear, toYear });
+  const seasonsToFetch = await getSeasons(fromYear, toYear);
+
+  const existingSeasons = await prisma.season.findMany({
+    where: {
+      year: {
+        in: seasonsToFetch,
+      },
+    },
+    select: {
+      year: true,
+    },
+  });
+
+  const existingYears = new Set(existingSeasons.map((s) => s.year));
+  const seasons = seasonsToFetch.filter((year) => !existingYears.has(year));
+  logger.info("Seasons to import (excluding existing)", { seasons });
+
+  const allDriverStandings = [];
+  const allRaceResults = [];
+  const errors: Array<{ year: number; error: Error }> = [];
+
+  for (const year of seasons) {
+    try {
+      const { driverStandingsData, raceResultsData } = await fetchSeasonData(
+        year
+      );
+      allDriverStandings.push(driverStandingsData);
+      allRaceResults.push(raceResultsData);
+      await delay(API_DELAY);
+    } catch (error) {
+      logger.error("Failed to save data for season", { year, error });
+      errors.push({ year, error: error as Error });
+    }
+  }
+
+  try {
+    const mappedData = mapErgastData(allDriverStandings, allRaceResults);
+
+    await prisma.driver.createMany({
+      data: mappedData.drivers,
+      skipDuplicates: true,
+    });
+
+    await prisma.team.createMany({
+      data: mappedData.teams,
+      skipDuplicates: true,
+    });
+
+    await prisma.circuit.createMany({
+      data: mappedData.circuits,
+      skipDuplicates: true,
+    });
+
+    await prisma.season.createMany({
+      data: mappedData.seasons,
+      skipDuplicates: true,
+    });
+
+    await prisma.race.createMany({
+      data: mappedData.races,
+      skipDuplicates: true,
+    });
+
+    await prisma.result.createMany({
+      data: mappedData.raceResults,
+      skipDuplicates: true,
+    });
+
+    logger.info("Data import completed", {
+      totalSeasons: mappedData.seasons.length,
+      totalDrivers: mappedData.drivers.length,
+      totalTeams: mappedData.teams.length,
+      totalCircuits: mappedData.circuits.length,
+      totalRaces: mappedData.races.length,
+      totalResults: mappedData.raceResults.length,
+    });
+
+    return {
+      totalSeasonsProcessed: mappedData.seasons.length,
+      totalDriversSaved: mappedData.drivers.length,
+      totalTeamsSaved: mappedData.teams.length,
+      totalCircuitsSaved: mappedData.circuits.length,
+      totalRacesSaved: mappedData.races.length,
+      totalResultsSaved: mappedData.raceResults.length,
+      years: mappedData.seasons.map((s) => s.year),
+      message:
+        mappedData.seasons.length > 0
+          ? "New seasons successfully saved to the database."
+          : "No new seasons to import.",
+      ...(errors.length > 0 && { errors }),
+    };
+  } catch (error) {
+    logger.error("Failed to save data to database", { error });
+    throw error;
+  }
+};
+
+export const deleteAllData = async () => {
+  try {
+    await prisma.result.deleteMany();
+    await prisma.race.deleteMany();
+    await prisma.circuit.deleteMany();
+    await prisma.season.deleteMany();
+    await prisma.team.deleteMany();
+    await prisma.driver.deleteMany();
+  } catch (error) {
+    logger.error("Failed to delete existing data", { error });
+    throw error;
+  }
+};

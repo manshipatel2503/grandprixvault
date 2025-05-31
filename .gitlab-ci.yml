@@ -1,0 +1,139 @@
+image: node:20
+
+variables:
+  AWS_DEFAULT_REGION: us-east-1 # Change this to your AWS region
+  ECR_REPOSITORY: grandprixvault # Change this to your ECR repository name
+  SONAR_SCANNER_OPTS: "-Xmx1024m"
+stages:
+  - test_and_coverage
+  - build
+  # - push
+  - deploy
+
+test_client:
+  stage: test_and_coverage
+  script:
+    - cd ./client
+    - npm ci
+    - echo "executing tests...."
+    - npm run test
+    - echo "running sonar scanner...."
+    - npm install -g @sonar/scan
+    - sonar-scanner
+      -Dsonar.organization=manshi-patel-2996
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend
+      -Dsonar.sources=src
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+      -Dsonar.host.url=https://sonarcloud.io
+      -Dsonar.token=$SONAR_TOKEN
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: client/coverage/cobertura-coverage.xml
+    paths:
+      - client/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - main
+    - develop
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+
+test_server:
+  stage: test_and_coverage
+  script:
+    - cd ./server
+    - npm ci
+    - echo "executing tests...."
+    - npm run test
+    - echo "running sonar scanner...."
+    - npm install -g @sonar/scan
+    - sonar-scanner
+      -Dsonar.organization=manshi-patel-2996
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend
+      -Dsonar.sources=src
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+      -Dsonar.host.url=https://sonarcloud.io
+      -Dsonar.token=$SONAR_TOKEN
+  artifacts:
+    when: always
+    reports:
+      junit: server/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: server/coverage/cobertura-coverage.xml
+    paths:
+      - server/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - main
+    - develop
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
+
+build_client:
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  stage: build
+  script:
+    - echo "client build"
+    - docker build -t ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} -f client/Dockerfile ./client
+  only:
+    - main
+    - develop
+  needs:
+    - test_client
+
+build_server:
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  stage: build
+  script:
+    - echo "server build"
+    - docker build -t ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} -f server/Dockerfile ./server
+  only:
+    - main
+    - develop
+  needs:
+    - test_server
+deploy_client:
+  image: docker:git
+  services:
+    - docker:dind
+  stage: deploy
+  script:
+    - cd ./client
+    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
+    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA . 
+    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA
+  needs: 
+    - build_client
+  when: manual
+
+deploy_server:
+  image: docker:git
+  services:
+    - docker:dind
+  stage: deploy
+  script:
+    - cd ./server
+    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
+    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA .
+    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA
+  needs: 
+    - build_server
+  when: manual
