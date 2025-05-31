@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setupServer } from 'msw/node';
 import { http, HttpResponse } from 'msw';
-import { getSeasonChampions, getRaceWinnersByYear } from './f1.service';
+import { getSeasonChampions, getRaceWinnersByYear } from './F1Service';
 import type { SeasonChampion, RaceWinnersResponse } from '../types/api';
 
 const server = setupServer();

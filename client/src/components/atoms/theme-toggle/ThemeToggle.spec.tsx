@@ -1,8 +1,8 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
-import { ThemeToggle } from './theme-toggle';
-import { ThemeContext } from '@/context/theme-context';
+import { ThemeToggle } from './ThemeToggle';
+import { ThemeContext } from '@/context/ThemeContext';
 
 describe(ThemeToggle.name, () => {
   const mockToggleTheme = vi.fn();

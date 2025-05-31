@@ -1,9 +1,9 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
-import prisma from "../../connections/prisma";
-import { getCachedData, setCachedData } from "../cache.service";
-import { getRaceWinnersByYearService } from "../race.service";
-import { RaceWinner } from "../../types";
+import prisma from "../../src/connections/prisma";
+import { getCachedData, setCachedData } from "../../src/services/cache.service";
+import { getRaceWinnersByYearService } from "../../src/services/race.service";
+import { RaceWinner } from "../../src/types";
 
 type MockRace = {
   id: string;
@@ -38,13 +38,13 @@ type MockRace = {
 };
 
 // Mock dependencies with proper types
-jest.mock("../../connections/prisma", () => ({
+jest.mock("../../src/connections/prisma", () => ({
   race: {
     findMany: jest.fn<() => Promise<MockRace[]>>(),
   },
 }));
 
-jest.mock("../cache.service", () => ({
+jest.mock("../../src/services/cache.service", () => ({
   getCachedData: jest.fn<() => Promise<RaceWinner[] | null>>(),
   setCachedData: jest.fn<(key: string, data: RaceWinner[]) => Promise<void>>(),
 }));

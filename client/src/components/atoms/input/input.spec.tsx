@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { useRef, useEffect } from 'react';
-import { Input } from './input';
+import { Input } from './Input';
 
 describe(Input.name, () => {
   test('renders input element', () => {

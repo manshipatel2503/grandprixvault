@@ -1,11 +1,15 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
-import prisma from "../../connections/prisma";
-import * as utils from "../../utils/ergast.api";
-import logger from "../../config/logger";
-import { saveAllSeasons, deleteAllData } from "../ergast.service";
-import { mapErgastData } from "../../mapper/ergast.mapper";
-import { RaceTable, StandingsTable } from "../../types/ergast.types";
+import prisma from "../../src/connections/prisma";
+import * as utils from "../../src/utils/ergast.api";
+import logger from "../../src/config/logger";
+import {
+  saveAllSeasons,
+  deleteAllData,
+  fetchSeasonData,
+} from "../../src/services/ergast.service";
+import { mapErgastData } from "../../src/mapper/ergast.mapper";
+import { RaceTable, StandingsTable } from "../../src/types/ergast.types";
 
 type MockPrismaClient = {
   driver: {
@@ -35,7 +39,7 @@ type MockPrismaClient = {
   };
 };
 
-jest.mock("../../connections/prisma", () => {
+jest.mock("../../src/connections/prisma", () => {
   const mockPrisma: MockPrismaClient = {
     driver: {
       createMany: jest.fn(),
@@ -70,8 +74,8 @@ jest.mock("../../connections/prisma", () => {
   };
 });
 
-jest.mock("../../utils/ergast.api");
-jest.mock("../../config/logger", () => ({
+jest.mock("../../src/utils/ergast.api");
+jest.mock("../../src/config/logger", () => ({
   __esModule: true,
   default: {
     info: jest.fn(),
@@ -80,7 +84,7 @@ jest.mock("../../config/logger", () => ({
     debug: jest.fn(),
   },
 }));
-jest.mock("../../mapper/ergast.mapper");
+jest.mock("../../src/mapper/ergast.mapper");
 
 describe("saveAllSeasons", () => {
   beforeEach(() => {
@@ -470,6 +474,137 @@ describe("deleteAllData", () => {
       "Failed to delete existing data",
       expect.objectContaining({
         error: expect.any(Error),
+      })
+    );
+  });
+});
+
+describe("fetchSeasonData", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("should fetch both driver standings and race results for a given year", async () => {
+    const mockStandingsTable: StandingsTable = {
+      season: "2020",
+      StandingsLists: [
+        {
+          season: "2020",
+          round: "1",
+          DriverStandings: [
+            {
+              position: "1",
+              positionText: "1",
+              points: "347",
+              wins: "11",
+              Driver: {
+                driverId: "hamilton",
+                permanentNumber: "44",
+                code: "HAM",
+                url: "http://en.wikipedia.org/wiki/Lewis_Hamilton",
+                givenName: "Lewis",
+                familyName: "Hamilton",
+                dateOfBirth: "1985-01-07",
+                nationality: "British",
+              },
+              Constructors: [
+                {
+                  constructorId: "mercedes",
+                  url: "http://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One",
+                  name: "Mercedes",
+                  nationality: "German",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const mockRaceTable: RaceTable = {
+      season: "2020",
+      Races: [
+        {
+          season: "2020",
+          round: "1",
+          url: "http://en.wikipedia.org/wiki/2020_Austrian_Grand_Prix",
+          raceName: "Austrian Grand Prix",
+          Circuit: {
+            circuitId: "red_bull_ring",
+            url: "http://en.wikipedia.org/wiki/Red_Bull_Ring",
+            circuitName: "Red Bull Ring",
+            Location: {
+              lat: "47.2197",
+              long: "14.7647",
+              locality: "Spielberg",
+              country: "Austria",
+            },
+          },
+          date: "2020-07-05",
+          time: "13:10:00Z",
+          Results: [],
+        },
+      ],
+    };
+
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockResolvedValue(mockStandingsTable);
+    (
+      utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
+    ).mockResolvedValue(mockRaceTable);
+
+    const result = await fetchSeasonData(2020);
+
+    expect(result).toEqual({
+      driverStandingsData: mockStandingsTable,
+      raceResultsData: mockRaceTable,
+    });
+    expect(utils.fetchDriverStandings).toHaveBeenCalledWith(2020);
+    expect(utils.fetchRaceResults).toHaveBeenCalledWith(2020);
+    expect(logger.info).toHaveBeenCalledWith("Fetching data for year", {
+      year: 2020,
+    });
+  });
+
+  it("should handle errors when fetching driver standings", async () => {
+    const error = new Error("driver standings API Error");
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockRejectedValue(error);
+
+    await expect(fetchSeasonData(2020)).rejects.toThrow(
+      "driver standings API Error"
+    );
+    expect(logger.error).toHaveBeenCalledWith(
+      "Failed to fetch driver standings",
+      expect.objectContaining({
+        error,
+        year: 2020,
+      })
+    );
+  });
+
+  it("should handle errors when fetching race results", async () => {
+    const mockStandingsTable: StandingsTable = {
+      season: "2020",
+      StandingsLists: [],
+    };
+    const error = new Error("API Error");
+
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockResolvedValue(mockStandingsTable);
+    (
+      utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
+    ).mockRejectedValue(error);
+
+    await expect(fetchSeasonData(2020)).rejects.toThrow("API Error");
+    expect(logger.error).toHaveBeenCalledWith(
+      "Failed to fetch race results",
+      expect.objectContaining({
+        error,
+        year: 2020,
       })
     );
   });

@@ -1,6 +1,10 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
-import logger from "../../config/logger";
-import { getCachedData, setCachedData, clearCache } from "../cache.service";
+import logger from "../../src/config/logger";
+import {
+  getCachedData,
+  setCachedData,
+  clearCache,
+} from "../../src/services/cache.service";
 
 // Mock Redis client with proper types
 const mockRedis = {
@@ -11,12 +15,12 @@ const mockRedis = {
 };
 
 // Mock Redis client getter
-jest.mock("../../config/redis", () => ({
+jest.mock("../../src/config/redis", () => ({
   getRedisClient: jest.fn(() => mockRedis),
 }));
 
 // Mock logger
-jest.mock("../../config/logger", () => ({
+jest.mock("../../src/config/logger", () => ({
   __esModule: true,
   default: {
     info: jest.fn(),

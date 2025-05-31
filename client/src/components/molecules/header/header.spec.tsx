@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { Header } from './header';
+import { Header } from './Header';
 import { vi } from 'vitest';
 
 vi.mock('@/components/atoms', () => ({

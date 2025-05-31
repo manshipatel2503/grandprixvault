@@ -1,6 +1,6 @@
 import React from 'react';
 
-type TypographyVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'small' | 'muted';
+export type TypographyVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'small' | 'muted';
 type TypographyElement = 'h1' | 'h2' | 'h3' | 'h4' | 'p';
 
 interface TypographyProps {
