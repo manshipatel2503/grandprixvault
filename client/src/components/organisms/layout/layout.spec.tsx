@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { Layout } from './Layout';
-import { BrowserRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { renderWithProviders } from '../../../test/test-utils';
 
 // Mock the Header and Footer components
 vi.mock('../../molecules/header/header', () => ({
@@ -12,13 +12,9 @@ vi.mock('../../molecules/footer/footer', () => ({
   Footer: () => <div data-testid="mock-footer">Footer</div>,
 }));
 
-const renderWithRouter = (ui: React.ReactElement) => {
-  return render(<BrowserRouter>{ui}</BrowserRouter>);
-};
-
 describe('Layout', () => {
   it('renders header, main content, and footer', () => {
-    renderWithRouter(
+    renderWithProviders(
       <Layout>
         <div data-testid="test-content">Test Content</div>
       </Layout>
@@ -30,7 +26,7 @@ describe('Layout', () => {
   });
 
   it('renders children in the main content area', () => {
-    renderWithRouter(
+    renderWithProviders(
       <Layout>
         <div data-testid="test-content">Test Content</div>
       </Layout>
@@ -41,7 +37,7 @@ describe('Layout', () => {
   });
 
   it('applies correct layout classes', () => {
-    renderWithRouter(
+    renderWithProviders(
       <Layout>
         <div>Test Content</div>
       </Layout>
@@ -52,7 +48,7 @@ describe('Layout', () => {
   });
 
   it('applies correct main content classes', () => {
-    renderWithRouter(
+    renderWithProviders(
       <Layout>
         <div>Test Content</div>
       </Layout>
@@ -72,7 +68,7 @@ describe('Layout', () => {
   });
 
   it('renders multiple children correctly', () => {
-    renderWithRouter(
+    renderWithProviders(
       <Layout>
         <div data-testid="child-1">Child 1</div>
         <div data-testid="child-2">Child 2</div>
