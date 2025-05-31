@@ -13,7 +13,6 @@
     "resolveJsonModule": true,
     "sourceMap": true,
     "outDir": "build",
-    "rootDir": "src",
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
@@ -27,6 +26,6 @@
     "allowImportingTsExtensions": false,
     "noEmit": false
   },
-  "include": ["./src/**/*", "tests/controllers/race.controller.test.ts", "tests/services/cache.service.test.ts", "tests/services/ergast.service.test.ts", "tests/services/health.service.tests.ts", "tests/services/race.service.test.ts", "tests/services/season.service.test.ts"],
+  "include": ["./src/**/*", "./tests/**/*"],
   "exclude": ["./node_modules", "./generated", "./prisma"]
 }
