@@ -28,15 +28,24 @@ export const fetchSeasonData = async (
   driverStandingsData: StandingsTable;
   raceResultsData: RaceTable;
 }> => {
-  const driverStandingsData = await fetchDriverStandings(year);
-  logger.info("Fetching data for year", { year });
+  try {
+    const driverStandingsData = await fetchDriverStandings(year);
+    logger.info("Fetching data for year", { year });
 
-  const raceResultsData = await fetchRaceResults(year);
+    const raceResultsData = await fetchRaceResults(year);
 
-  return {
-    driverStandingsData,
-    raceResultsData,
-  };
+    return {
+      driverStandingsData,
+      raceResultsData,
+    };
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("driver standings")) {
+      logger.error("Failed to fetch driver standings", { error, year });
+    } else {
+      logger.error("Failed to fetch race results", { error, year });
+    }
+    throw error;
+  }
 };
 
 export const saveAllSeasons = async (
@@ -140,7 +149,6 @@ export const saveAllSeasons = async (
     throw error;
   }
 };
-
 
 export const deleteAllData = async () => {
   try {

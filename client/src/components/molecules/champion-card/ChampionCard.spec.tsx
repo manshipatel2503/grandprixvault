@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
-import { ChampionCard } from './champion-card';
+import { ChampionCard } from './ChampionCard';
 
 const mockChampion = {
   year: 2022,

@@ -1,15 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { AppRouter } from './app-router';
+import { AppRouter } from './AppRouter';
 import { vi } from 'vitest';
 
 // Mock the lazy-loaded components
 vi.mock('../pages/champions/champions', () => ({
-  default: () => <div role="main">Champions Page</div>,
+  default: () => <div>Champions Page</div>,
 }));
 
 vi.mock('../pages/races/races', () => ({
-  default: () => <div role="main">Races Page</div>,
+  default: () => <div>Races Page</div>,
 }));
 
 vi.mock('../components/atoms', () => ({

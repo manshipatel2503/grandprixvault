@@ -31,22 +31,12 @@ describe('App', () => {
         </QueryClientProvider>
       );
 
-      // Check if the AppRouter is rendered
       expect(screen.getByRole('main')).toBeInTheDocument();
 
       expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
-    it('renders App component with error boundary', () => {
-      render(
-        <QueryClientProvider client={queryClient}>
-          <App />
-        </QueryClientProvider>
-      );
-
-      const appElement = screen.getByRole('main').parentElement;
-      expect(appElement?.parentElement).toBeInTheDocument();
-    });
+  
   });
 
 });

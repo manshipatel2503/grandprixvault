@@ -1,5 +1,5 @@
 import { Trophy } from 'lucide-react';
-import { Typography } from '../../atoms/typography/typography';
+import { Typography } from '../../atoms/typography/Typography';
 import { ThemeToggle } from '@/components/atoms';
 
 export const Header = () => {

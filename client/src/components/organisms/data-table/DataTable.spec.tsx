@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import type { TableColumn } from './data-table';
-import { DataTable } from './data-table';
+import type { TableColumn } from './DataTable';
+import { DataTable } from './DataTable';
 
 interface TestData {
   id: number;

@@ -1,11 +1,11 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, type Mock, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Races from './races';
+import Races from './Races';
 import { useQuery } from '@tanstack/react-query';
 import { BrowserRouter, useLocation, useParams } from 'react-router-dom';
-import { ThemeProvider } from '@/context/theme-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SeasonChampion } from '@/types/api';
+import { ThemeProvider } from '@/context/ThemeContext';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
