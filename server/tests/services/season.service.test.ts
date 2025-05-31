@@ -1,9 +1,9 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
-import prisma from "../../connections/prisma";
-import { getCachedData, setCachedData } from "../cache.service";
-import { getAllSeasonChampionsService } from "../season.service";
-import { SeasonChampion } from "../../types/api.types";
+import prisma from "../../src/connections/prisma";
+import { getCachedData, setCachedData } from "../../src/services/cache.service";
+import { getAllSeasonChampionsService } from "../../src/services/season.service";
+import { SeasonChampion } from "../../src/types/api.types";
 
 type MockSeason = {
   id: string;
@@ -26,13 +26,13 @@ type MockSeason = {
 };
 
 // Mock dependencies with proper types
-jest.mock("../../connections/prisma", () => ({
+jest.mock("../../src/connections/prisma", () => ({
   season: {
     findMany: jest.fn<() => Promise<MockSeason[]>>(),
   },
 }));
 
-jest.mock("../cache.service", () => ({
+jest.mock("../../src/services/cache.service", () => ({
   getCachedData: jest.fn<() => Promise<SeasonChampion[] | null>>(),
   setCachedData:
     jest.fn<(key: string, data: SeasonChampion[]) => Promise<void>>(),

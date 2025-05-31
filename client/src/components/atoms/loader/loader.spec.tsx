@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { Loader } from './loader';
+import { Loader } from './Loader';
 
 describe(Loader.name, () => {
   it('renders with default props', () => {

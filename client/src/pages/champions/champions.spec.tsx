@@ -1,11 +1,11 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, type Mock, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Champions from './champions';
+import Champions from './Champions';
 import { useQuery } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import type { SeasonChampion } from '@/types/api';
-import { ThemeProvider } from '@/context/theme-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ThemeProvider } from '@/context/ThemeContext';
 
 vi.spyOn(window, 'open').mockImplementation(() => null);
 

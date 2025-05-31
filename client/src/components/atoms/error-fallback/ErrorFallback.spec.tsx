@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ErrorFallback } from './error-fallback';
+import { ErrorFallback } from './ErrorFallback';
 import { vi } from 'vitest';
 
 describe(ErrorFallback.name, () => {

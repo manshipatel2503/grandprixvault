@@ -1,5 +1,5 @@
 import { describe, it, beforeEach, afterEach, vi, expect } from 'vitest';
-import { logger } from './logger'; // Adjust the import path as needed
+import { logger } from './Logger'; // Adjust the import path as needed
 
 describe('logger utility', () => {
   const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});

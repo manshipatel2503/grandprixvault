@@ -1,11 +1,14 @@
-import { getRaceWinnersByYear } from "../race.controller";
-import { getRaceWinnersByYearService } from "../../services";
-import { BadRequestError, NotFoundError } from "../../utils/app-error-utils";
+import { getRaceWinnersByYear } from "../../src/controllers/race.controller";
+import { getRaceWinnersByYearService } from "../../src/services";
+import {
+  BadRequestError,
+  NotFoundError,
+} from "../../src/utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
-import { RaceWinner } from "../../types";
+import { RaceWinner } from "../../src/types";
 
 // Mock the service
-jest.mock("../../services/race.service", () => ({
+jest.mock("../../src/services/race.service", () => ({
   getRaceWinnersByYearService: jest.fn(),
 }));
 

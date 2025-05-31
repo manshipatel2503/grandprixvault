@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { Toast } from './toast';
+import { Toast } from './Toast';
 import { vi } from 'vitest';
 
 describe(Toast.name, () => {
