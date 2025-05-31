@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
-import { SearchBox } from './search-box';
+import { SearchBox } from './SearchBox';
 
 describe(SearchBox.name, () => {
   it('renders with default placeholder', () => {

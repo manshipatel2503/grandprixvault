@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Typography } from './typography';
+import { Typography } from './Typography';
 
 describe('<Typography />', () => {
   test.each([

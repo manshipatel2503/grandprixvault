@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react'; // ✅ fireEvent comes from here
-import { Button } from './button';
+import { Button } from './Button';
 
 describe(Button.name, () => {
   test('renders correctly', () => {

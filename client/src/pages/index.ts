@@ -1,2 +1,2 @@
-export * from './champions/champions';
-export * from './races/races';
+export * from './champions/Champions';
+export * from './races/Races';

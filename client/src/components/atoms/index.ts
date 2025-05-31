@@ -1,7 +1,7 @@
-export { Input } from './input/input';
-export { Loader } from './loader/loader';
-export { Typography } from './typography/typography';
-export { ThemeToggle } from './theme-toggle/theme-toggle';
-export { Toast } from './toast/toast';
-export { ErrorFallback } from './error-fallback/error-fallback';
-export { Button } from './button/button';
+export { Input } from './input/Input';
+export { Loader } from './loader/Loader';
+export { Typography } from './typography/Typography';
+export { ThemeToggle } from './theme-toggle/ThemeToggle';
+export { Toast } from './toast/Toast';
+export { ErrorFallback } from './error-fallback/ErrorFallback';
+export { Button } from './button/Button';

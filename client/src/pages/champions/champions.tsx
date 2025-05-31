@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChampionCard } from '@/components/molecules/champion-card/champion-card';
-import { getSeasonChampions } from '@/services/f1.service';
 import type { SeasonChampion } from '@/types/api';
-import { SearchBox } from '@/components/molecules';
+import { ChampionCard, SearchBox } from '@/components/molecules';
 import { Layout } from '@/components/organisms';
-import { Typography } from '@/components/atoms/typography/typography';
+import { Typography } from '@/components/atoms/typography/Typography';
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader } from '@/components/atoms';
-import { logger } from '@/utils/logger';
+import { logger } from '@/utils/Logger';
+import { getSeasonChampions } from '@/services/F1Service';
 
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');

@@ -1,6 +1,6 @@
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
-import { Toaster, createToast } from './toaster';
+import { Toaster, createToast } from './Toaster';
 
 describe('Toaster', () => {
   beforeEach(() => {

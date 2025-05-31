@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Mock the Header and Footer components
 vi.mock('../../molecules/header/header', () => ({
-  default: () => <div data-testid="mock-header">Header</div>,
+  Header: () => <div data-testid="mock-header">Header</div>,
 }));
 
 vi.mock('../../molecules/footer/footer', () => ({
