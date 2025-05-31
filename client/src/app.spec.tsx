@@ -7,7 +7,7 @@ vi.mock('./components/molecules', () => ({
   Toaster: () => <div role="alert">Toaster</div>,
 }));
 
-vi.mock('./components/atoms/error-fallback/error-fallback', () => ({
+vi.mock('./components/atoms/errorFallback//ErrorFallback', () => ({
   ErrorFallback: () => <div role="alert">Error Fallback</div>,
 }));
 

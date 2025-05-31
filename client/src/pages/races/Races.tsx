@@ -8,7 +8,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/Logger';
 import { Header, SearchBox } from '@/components/molecules';
-import { getRaceWinnersByYear } from '@/services/F1Service';
+import { getRaceWinnersByYear } from '@/services/f1Service';
 
 export const Races = () => {
   const { year } = useParams<{ year: string }>();

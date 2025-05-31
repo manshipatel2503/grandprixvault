@@ -7,7 +7,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/Logger';
-import { getSeasonChampions } from '@/services/F1Service';
+import { getSeasonChampions } from '@/services/f1Service';
 
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
