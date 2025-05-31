@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { vi, type Mock, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import Races from './Races';
+import Races from './races';
 import { useQuery } from '@tanstack/react-query';
 import { BrowserRouter, useLocation, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

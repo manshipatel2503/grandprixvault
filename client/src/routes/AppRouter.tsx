@@ -3,7 +3,7 @@ import { Suspense, lazy } from 'react';
 import { Loader } from '../components/atoms';
 
 const Champions = lazy(() => import('../pages/champions/Champions'));
-const Races = lazy(() => import('../pages/races/Races'));
+const Races = lazy(() => import('../pages/races/races'));
 
 export function AppRouter() {
   return (
