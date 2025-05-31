@@ -4,7 +4,6 @@ primary_region = 'ams'
 [build]
   dockerfile = '../backend/Dockerfile'
   build-target = 'backend'
-  context = '../backend'
 
 [http_service]
   internal_port = 3000

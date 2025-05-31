@@ -4,7 +4,6 @@ primary_region = 'ams'
 [build]
   dockerfile = "../frontend/Dockerfile"
   build-target = "frontend"
-  context = "../frontend"
 
 [http_service]
   internal_port = 80

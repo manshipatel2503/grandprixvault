@@ -2,18 +2,17 @@ image: node:20
 
 variables:
   SONAR_SCANNER_OPTS: "-Xmx1024m"
-  # FLYCTL_INSTALL: "$HOME/.fly"
-  # PATH: "$FLYCTL_INSTALL/bin:$PATH"
+  FLYCTL_INSTALL: "$HOME/.fly"
 
 stages:
   - test
   - deploy
 
-# .fly_setup:
-#   before_script:
-#     # Install flyctl
-#     - curl -L https://fly.io/install.sh | sh
-#     - flyctl auth token $FLY_API_TOKEN
+.fly_setup:
+  before_script:
+    # Install flyctl
+    - curl -L https://fly.io/install.sh | sh
+    - $FLYCTL_INSTALL/bin/flyctl auth token $FLY_API_TOKEN
 
 test_frontend:
   stage: test
@@ -72,20 +71,22 @@ test_backend:
     - main
     - develop
 
-# deploy_frontend:
-#   extends: .fly_setup
-#   stage: deploy
-#   script:
-#     - flyctl deploy --config infrastructure/fly.frontend.toml --app grandprixvault-frontend
-#   needs:
-#     - test_frontend
-#   when: manual
+deploy_frontend:
+  extends: .fly_setup
+  stage: deploy
+  script:
+    - cd frontend
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.frontend.toml 
+  needs:
+    - test_frontend
+  when: manual
 
-# deploy_backend:
-#   extends: .fly_setup
-#   stage: deploy
-#   script:
-#     - flyctl deploy --config infrastructure/fly.backend.toml --app grandprix-backend
-#   needs:
-#     - test_backend
-#   when: manual
+deploy_backend:
+  extends: .fly_setup
+  stage: deploy
+  script:
+    - cd backend
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.backend.toml 
+  needs:
+    - test_backend
+  when: manual
