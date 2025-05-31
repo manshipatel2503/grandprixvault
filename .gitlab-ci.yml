@@ -10,10 +10,10 @@ stages:
   # - push
   - deploy
 
-test_client:
+test_frontend:
   stage: test_and_coverage
   script:
-    - cd ./client
+    - cd ./frontend
     - npm ci
     - echo "executing tests...."
     - npm run test
@@ -32,9 +32,9 @@ test_client:
     reports:
       coverage_report:
         coverage_format: cobertura
-        path: client/coverage/cobertura-coverage.xml
+        path: frontend/coverage/cobertura-coverage.xml
     paths:
-      - client/coverage/
+      - frontend/coverage/
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   only:
     - main
@@ -46,10 +46,10 @@ test_client:
     paths:
       - node_modules/
 
-test_server:
+test_backend:
   stage: test_and_coverage
   script:
-    - cd ./server
+    - cd ./backend
     - npm ci
     - echo "executing tests...."
     - npm run test
@@ -66,12 +66,12 @@ test_server:
   artifacts:
     when: always
     reports:
-      junit: server/junit.xml
+      junit: backend/junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: server/coverage/cobertura-coverage.xml
+        path: backend/coverage/cobertura-coverage.xml
     paths:
-      - server/coverage/
+      - backend/coverage/
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
   only:
     - main
@@ -83,57 +83,57 @@ test_server:
     paths:
       - node_modules/
 
-build_client:
+build_frontend:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
   stage: build
   script:
-    - echo "client build"
-    - docker build -t ${ECR_REPOSITORY}/client:${CI_COMMIT_SHA} -f client/Dockerfile ./client
+    - echo "frontend build"
+    - docker build -t ${ECR_REPOSITORY}/frontend:${CI_COMMIT_SHA} -f frontend/Dockerfile ./frontend
   only:
     - main
     - develop
   needs:
-    - test_client
+    - test_frontend
 
-build_server:
+build_backend:
   image: docker:20.10.16
   services:
     - docker:20.10.16-dind
   stage: build
   script:
-    - echo "server build"
-    - docker build -t ${ECR_REPOSITORY}/server:${CI_COMMIT_SHA} -f server/Dockerfile ./server
+    - echo "backend build"
+    - docker build -t ${ECR_REPOSITORY}/backend:${CI_COMMIT_SHA} -f backend/Dockerfile ./backend
   only:
     - main
     - develop
   needs:
-    - test_server
-deploy_client:
+    - test_backend
+deploy_frontend:
   image: docker:git
   services:
     - docker:dind
   stage: deploy
   script:
-    - cd ./client
+    - cd ./frontend
     - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
     - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA . 
     - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA
   needs: 
-    - build_client
+    - build_frontend
   when: manual
 
-deploy_server:
+deploy_backend:
   image: docker:git
   services:
     - docker:dind
   stage: deploy
   script:
-    - cd ./server
+    - cd ./backend
     - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
     - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA .
     - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA
   needs: 
-    - build_server
+    - build_backend
   when: manual

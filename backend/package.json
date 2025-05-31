@@ -1,11 +1,11 @@
 {
-  "name": "server",
+  "name": "backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "Grandprix backend application",
   "main": "index.js",
   "scripts": {
     "start": "npm run serve",
-    "serve": "nodemon build/server.js",
+    "serve": "nodemon build/src/index.js",
     "build": "npm run clean && npm run build-ts",
     "clean": "rimraf ./build",
     "build-ts": "tsc",

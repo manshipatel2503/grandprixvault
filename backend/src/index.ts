@@ -1,4 +1,3 @@
-// server.ts
 import dotenv from "dotenv";
 import app from "./app"; // ← use the app you configured
 import logger from "./config/logger";

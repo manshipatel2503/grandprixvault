@@ -39,12 +39,12 @@ services:
       timeout: 2s
       retries: 20
 
-  server:
+  backend:
     build:
-      context: ./server
+      context: ./backend
       dockerfile: Dockerfile.local
     volumes:
-      - ./server:/app     
+      - ./backend:/app     
       - /app/node_modules
     ports:
       - "3000:4000"
@@ -54,7 +54,7 @@ services:
       redis:
         condition: service_healthy
     env_file:
-      - ./server/.env
+      - ./backend/.env
     networks:
       - f1-network
     healthcheck:
@@ -71,17 +71,17 @@ services:
       timeout: 5s
       retries: 3
 
-  client:
+  frontend:
     build:
-      context: ./client
+      context: ./frontend
       dockerfile: Dockerfile.local
     volumes:
-      - ./client:/app       
+      - ./frontend:/app       
       - /app/node_modules    
     ports:
       - "4300:4300"
     depends_on:
-      - server
+      - backend
     networks:
       - f1-network
     healthcheck:
