@@ -1,5 +1,5 @@
-import { END_YEAR, START_YEAR } from "../src/constant";
-import { saveAllSeasons } from "../src/services";
+import { END_YEAR, START_YEAR } from "../constant";
+import { saveAllSeasons } from "../services";
 
 const run = async () => {
   try {

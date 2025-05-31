@@ -19,7 +19,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Production stage
-FROM node:20-alpine
+FROM node:20-alpine as backend
 
 # Set working directory
 WORKDIR /app
@@ -32,8 +32,8 @@ RUN npm ci --only=production
 
 # Copy built application from builder stage
 COPY --from=builder /app/build ./build
+COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/scripts ./scripts
 
 
 # Set environment variables

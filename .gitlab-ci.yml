@@ -1,31 +1,34 @@
 image: node:20
 
 variables:
-  AWS_DEFAULT_REGION: us-east-1 # Change this to your AWS region
-  ECR_REPOSITORY: grandprixvault # Change this to your ECR repository name
   SONAR_SCANNER_OPTS: "-Xmx1024m"
+  # FLYCTL_INSTALL: "$HOME/.fly"
+  # PATH: "$FLYCTL_INSTALL/bin:$PATH"
+
 stages:
-  - test_and_coverage
-  - build
-  # - push
+  - test
   - deploy
 
+# .fly_setup:
+#   before_script:
+#     # Install flyctl
+#     - curl -L https://fly.io/install.sh | sh
+#     - flyctl auth token $FLY_API_TOKEN
+
 test_frontend:
-  stage: test_and_coverage
+  stage: test
   script:
-    - cd ./frontend
+    - cd frontend
     - npm ci
-    - echo "executing tests...."
     - npm run test
-    - echo "running sonar scanner...."
     - npm install -g @sonar/scan
-    - sonar-scanner
-      -Dsonar.organization=manshi-patel-2996
-      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend
-      -Dsonar.sources=src
-      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-      -Dsonar.host.url=https://sonarcloud.io
+    - sonar-scanner \
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
       -Dsonar.token=$SONAR_TOKEN
   artifacts:
     when: always
@@ -39,29 +42,21 @@ test_frontend:
   only:
     - main
     - develop
-  cache:
-    key:
-      files:
-        - package-lock.json
-    paths:
-      - node_modules/
 
 test_backend:
-  stage: test_and_coverage
+  stage: test
   script:
-    - cd ./backend
+    - cd backend
     - npm ci
-    - echo "executing tests...."
     - npm run test
-    - echo "running sonar scanner...."
     - npm install -g @sonar/scan
-    - sonar-scanner
-      -Dsonar.organization=manshi-patel-2996
-      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend
-      -Dsonar.sources=src
-      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/**
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-      -Dsonar.host.url=https://sonarcloud.io
+    - sonar-scanner \
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
       -Dsonar.token=$SONAR_TOKEN
   artifacts:
     when: always
@@ -72,68 +67,25 @@ test_backend:
         path: backend/coverage/cobertura-coverage.xml
     paths:
       - backend/coverage/
-  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'      
   only:
     - main
     - develop
-  cache:
-    key:
-      files:
-        - package-lock.json
-    paths:
-      - node_modules/
 
-build_frontend:
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
-  stage: build
-  script:
-    - echo "frontend build"
-    - docker build -t ${ECR_REPOSITORY}/frontend:${CI_COMMIT_SHA} -f frontend/Dockerfile ./frontend
-  only:
-    - main
-    - develop
-  needs:
-    - test_frontend
+# deploy_frontend:
+#   extends: .fly_setup
+#   stage: deploy
+#   script:
+#     - flyctl deploy --config infrastructure/fly.frontend.toml --app grandprixvault-frontend
+#   needs:
+#     - test_frontend
+#   when: manual
 
-build_backend:
-  image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
-  stage: build
-  script:
-    - echo "backend build"
-    - docker build -t ${ECR_REPOSITORY}/backend:${CI_COMMIT_SHA} -f backend/Dockerfile ./backend
-  only:
-    - main
-    - develop
-  needs:
-    - test_backend
-deploy_frontend:
-  image: docker:git
-  services:
-    - docker:dind
-  stage: deploy
-  script:
-    - cd ./frontend
-    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
-    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA . 
-    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/frontend:$CI_COMMIT_SHORT_SHA
-  needs: 
-    - build_frontend
-  when: manual
-
-deploy_backend:
-  image: docker:git
-  services:
-    - docker:dind
-  stage: deploy
-  script:
-    - cd ./backend
-    - docker login -u gitlab-ci-token -p $DOCKER_TOKEN registry.gitlab.com
-    - docker build -t registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA .
-    - docker push registry.gitlab.com/manshi.patel.2996-group/grandprixvault/backend:$CI_COMMIT_SHORT_SHA
-  needs: 
-    - build_backend
-  when: manual
+# deploy_backend:
+#   extends: .fly_setup
+#   stage: deploy
+#   script:
+#     - flyctl deploy --config infrastructure/fly.backend.toml --app grandprix-backend
+#   needs:
+#     - test_backend
+#   when: manual

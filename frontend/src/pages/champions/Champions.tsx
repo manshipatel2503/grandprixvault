@@ -3,7 +3,7 @@ import type { SeasonChampion } from '@/types/api';
 import { ChampionCard, SearchBox } from '@/components/molecules';
 import { Layout } from '@/components/organisms';
 import { Typography } from '@/components/atoms/typography/Typography';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/Logger';
@@ -39,7 +39,7 @@ const Champions = () => {
     return filtered;
   }, [champions, searchTerm]);
 
-  const handleChampionClick = (champion: SeasonChampion) => {
+  const handleChampionClick = useCallback((champion: SeasonChampion) => {
     logger.info('Champion selected', {
       year: champion.year,
       driver: champion.driverName,
@@ -48,7 +48,8 @@ const Champions = () => {
     navigate(`/races/${champion.year}`, {
       state: { selectedChampion: champion },
     });
-  };
+  }, [navigate, logger]);
+
 
   if (isLoading) {
     return (
@@ -74,7 +75,7 @@ const Champions = () => {
   return (
     <Layout>
       <div className="text-center space-y-4 mb-8">
-        <Typography variant="h1" className="text-foreground">
+        <Typography variant="h2" className="text-foreground">
           Formula 1 World Champions
         </Typography>
         <Typography variant="body" className="text-muted-foreground max-w-2xl mx-auto">

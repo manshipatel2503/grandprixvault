@@ -1,4 +1,3 @@
-version: "3.7"
 
 services:
   postgres_db:
@@ -41,10 +40,10 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile.local
+      context: ../backend
+      dockerfile: Dockerfile.development
     volumes:
-      - ./backend:/app     
+      - ../backend:/app     
       - /app/node_modules
     ports:
       - "3000:4000"
@@ -54,7 +53,7 @@ services:
       redis:
         condition: service_healthy
     env_file:
-      - ./backend/.env
+      - ../backend/.env
     networks:
       - f1-network
     healthcheck:
@@ -73,10 +72,10 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile.local
+      context: ../frontend
+      dockerfile: Dockerfile.development
     volumes:
-      - ./frontend:/app       
+      - ../frontend:/app       
       - /app/node_modules    
     ports:
       - "4300:4300"

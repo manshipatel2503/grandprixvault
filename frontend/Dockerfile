@@ -13,10 +13,10 @@ RUN npm ci
 COPY . .
 
 # Build application
-RUN npm run build
+RUN npm run build-prod
 
 # Production stage
-FROM nginx:alpine
+FROM nginx:alpine AS frontend
 
 # Copy built assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html

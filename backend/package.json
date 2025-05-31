@@ -4,12 +4,13 @@
   "description": "Grandprix backend application",
   "main": "index.js",
   "scripts": {
-    "start": "npm run serve",
-    "serve": "nodemon build/src/index.js",
+    "start": "npm run serve-dev",
+    "serve": "node build/src/index.js",
+    "serve-dev": "nodemon build/src/index.js",
     "build": "npm run clean && npm run build-ts",
     "clean": "rimraf ./build",
     "build-ts": "tsc",
-    "seed": "ts-node scripts/seed.ts",
+    "seed": "node build/src/scripts/seed.js",
     "test": "jest --coverage --reporters=default --reporters=jest-junit",
     "test:ci": "jest --ci --coverage --reporters=default --reporters=jest-junit",
     "db:deploy": "npx prisma migrate deploy"
