@@ -7,6 +7,7 @@ import {
   saveAllSeasons,
   deleteAllData,
   fetchSeasonData,
+  updateCurrentSeason,
 } from "../../src/services/ergast.service";
 import { mapErgastData } from "../../src/mapper/ergast.mapper";
 import { mockStandingsTable, mockRaceTable } from "../__mocks__/ergast.mock";
@@ -525,6 +526,189 @@ describe("fetchSeasonData", () => {
       expect.objectContaining({
         error,
         year: 2020,
+      })
+    );
+  });
+});
+
+describe("updateCurrentSeason", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("should update current season data successfully", async () => {
+    // Mock API responses
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockResolvedValue(mockStandingsTable);
+    (
+      utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
+    ).mockResolvedValue(mockRaceTable);
+
+    // Mock existing entities
+    const mockDriver: Driver = {
+      id: "driver-1",
+      slug: "lewis-hamilton",
+      given_name: "Lewis",
+      family_name: "Hamilton",
+      permanent_number: 44,
+      code: "HAM",
+      nationality: "British",
+      date_of_birth: new Date("1985-01-07"),
+    };
+
+    const mockTeam: Team = {
+      id: "team-1",
+      slug: "mercedes",
+      name: "Mercedes",
+      nationality: "German",
+      url: "http://example.com/mercedes",
+    };
+
+    const mockCircuit: Circuit = {
+      id: "circuit-1",
+      slug: "red_bull_ring",
+      name: "Red Bull Ring",
+      url: "http://example.com/red-bull-ring",
+      city: "Spielberg",
+      country: "Austria",
+      latitude: 47.2197,
+      longitude: 14.7647,
+    };
+
+    // Mock database queries
+    (
+      prisma.driver.findMany as unknown as jest.Mock<() => Promise<Driver[]>>
+    ).mockResolvedValue([mockDriver]);
+    (
+      prisma.team.findMany as unknown as jest.Mock<() => Promise<Team[]>>
+    ).mockResolvedValue([mockTeam]);
+    (
+      prisma.circuit.findMany as unknown as jest.Mock<() => Promise<Circuit[]>>
+    ).mockResolvedValue([mockCircuit]);
+
+    // Mock upsert responses
+    (
+      prisma.driver.upsert as unknown as jest.Mock<() => Promise<Driver>>
+    ).mockResolvedValue(mockDriver);
+    (
+      prisma.team.upsert as unknown as jest.Mock<() => Promise<Team>>
+    ).mockResolvedValue(mockTeam);
+    (
+      prisma.circuit.upsert as unknown as jest.Mock<() => Promise<Circuit>>
+    ).mockResolvedValue(mockCircuit);
+
+    // Mock deleteMany responses
+    (
+      prisma.result.deleteMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+    (
+      prisma.race.deleteMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+    (
+      prisma.season.deleteMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+
+    // Mock createMany responses
+    (
+      prisma.season.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+    (
+      prisma.race.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+    (
+      prisma.result.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+    ).mockResolvedValue({ count: 1 });
+
+    // Mock mapped data
+    (mapErgastData as jest.Mock).mockReturnValue({
+      drivers: [mockDriver],
+      teams: [mockTeam],
+      circuits: [mockCircuit],
+      seasons: [{ year: 2025, isActive: true }],
+      races: [
+        {
+          id: "2025-1",
+          seasonYear: 2025,
+          round: 1,
+          name: "Bahrain Grand Prix",
+          date: "2025-03-02",
+        },
+      ],
+      raceResults: [
+        {
+          id: "2025-1-1",
+          raceId: "2025-1",
+          driverId: "lewis-hamilton",
+          teamId: "mercedes",
+          position: 1,
+          points: 25,
+        },
+      ],
+    });
+
+    const result = await updateCurrentSeason(2025);
+
+    // Verify API calls
+    expect(utils.fetchDriverStandings).toHaveBeenCalledWith(2025);
+    expect(utils.fetchRaceResults).toHaveBeenCalledWith(2025);
+
+    // Verify database operations
+    expect(prisma.result.deleteMany).toHaveBeenCalled();
+    expect(prisma.race.deleteMany).toHaveBeenCalled();
+    expect(prisma.season.deleteMany).toHaveBeenCalled();
+    expect(prisma.season.createMany).toHaveBeenCalled();
+    expect(prisma.race.createMany).toHaveBeenCalled();
+    expect(prisma.result.createMany).toHaveBeenCalled();
+
+    // Verify result
+    expect(result).toEqual({
+      totalSeasonsProcessed: 1,
+      totalDriversSaved: 1,
+      totalTeamsSaved: 1,
+      totalCircuitsSaved: 1,
+      totalRacesSaved: 1,
+      totalResultsSaved: 1,
+      years: [2025],
+      message: "Current season data successfully updated.",
+    });
+  });
+
+  it("should handle API errors gracefully", async () => {
+    const error = new Error("API Error");
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockRejectedValue(error);
+
+    await expect(updateCurrentSeason(2025)).rejects.toThrow("API Error");
+    expect(logger.error).toHaveBeenCalledWith(
+      "Failed to update current season data",
+      expect.objectContaining({
+        error,
+        year: 2025,
+      })
+    );
+  });
+
+  it("should handle database errors gracefully", async () => {
+    (
+      utils.fetchDriverStandings as jest.Mock<() => Promise<StandingsTable>>
+    ).mockResolvedValue(mockStandingsTable);
+    (
+      utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
+    ).mockResolvedValue(mockRaceTable);
+
+    const error = new Error("Database Error");
+    (
+      prisma.driver.upsert as unknown as jest.Mock<() => Promise<Driver>>
+    ).mockRejectedValue(error);
+
+    await expect(updateCurrentSeason(2025)).rejects.toThrow("Database Error");
+    expect(logger.error).toHaveBeenCalledWith(
+      "Failed to update current season data",
+      expect.objectContaining({
+        error,
+        year: 2025,
       })
     );
   });

@@ -1,14 +1,22 @@
-import cron from 'node-cron';
-import logger from '../config/logger';
-import { saveAllSeasons } from '../services';
-import { END_YEAR, START_YEAR, DATA_SYNC_TIME } from '../constant';
+import cron from "node-cron";
+import logger from "../config/logger";
+import { updateCurrentSeason } from "../services/ergast.service";
+
+// Run every Saturday at 1 AM
+const CRON_SCHEDULE = "0 1 * * 6";
 
 export const syncDatabase = () => {
-    logger.info("register job *******************");
+  logger.info(
+    "Registering F1 data sync job for 2025 season (runs every Saturday at 1 AM)"
+  );
 
-    // cron.schedule(DATA_SYNC_TIME, () => {
-    //     saveAllSeasons(START_YEAR, END_YEAR)
-    // });
+  cron.schedule(CRON_SCHEDULE, async () => {
+    try {
+      logger.info("Starting scheduled update for 2025 season");
+      const result = await updateCurrentSeason(2025);
+      logger.info("Successfully updated 2025 season data", result);
+    } catch (error) {
+      logger.error("Failed to update 2025 season data", { error });
+    }
+  });
 };
-  
-  

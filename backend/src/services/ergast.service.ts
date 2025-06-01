@@ -133,18 +133,17 @@ export const saveAllSeasons = async (
         data: mappedData.seasons,
         skipDuplicates: true,
       });
-    
+
       await prisma.race.createMany({
         data: mappedData.races,
         skipDuplicates: true,
       });
-    
+
       await prisma.result.createMany({
         data: mappedData.raceResults,
         skipDuplicates: true,
       });
     });
-    
 
     logger.info("Data import completed", {
       totalSeasons: mappedData.seasons.length,
@@ -188,6 +187,122 @@ export const deleteAllData = async () => {
     return { message: "data deleted" };
   } catch (error) {
     logger.error("Failed to delete existing data", { error });
+    throw error;
+  }
+};
+
+export const updateCurrentSeason = async (
+  year: number
+): Promise<SaveSeasonsResult> => {
+  logger.info("Starting current season update", { year });
+
+  try {
+    // Fetch current season data
+    const { driverStandingsData, raceResultsData } = await fetchSeasonData(
+      year
+    );
+
+    // Fetch existing entities
+    const existingDrivers = await prisma.driver.findMany();
+    const existingTeams = await prisma.team.findMany();
+    const existingCircuits = await prisma.circuit.findMany();
+
+    // Map the data using the mapper
+    const mappedData = mapErgastData(
+      [driverStandingsData],
+      [raceResultsData],
+      existingDrivers,
+      existingTeams,
+      existingCircuits
+    );
+
+    // First, upsert drivers, teams, and circuits to ensure they exist
+    for (const driver of mappedData.drivers) {
+      await prisma.driver.upsert({
+        where: { slug: driver.slug },
+        update: driver,
+        create: driver,
+      });
+    }
+
+    for (const team of mappedData.teams) {
+      await prisma.team.upsert({
+        where: { slug: team.slug },
+        update: team,
+        create: team,
+      });
+    }
+
+    for (const circuit of mappedData.circuits) {
+      await prisma.circuit.upsert({
+        where: { slug: circuit.slug },
+        update: circuit,
+        create: circuit,
+      });
+    }
+
+    // Use transaction to ensure data consistency
+    await prisma.$transaction(async (prisma) => {
+      // Delete existing season data for the year
+      await prisma.result.deleteMany({
+        where: {
+          race: {
+            season: {
+              year: year,
+            },
+          },
+        },
+      });
+
+      await prisma.race.deleteMany({
+        where: {
+          season: {
+            year: year,
+          },
+        },
+      });
+
+      await prisma.season.deleteMany({
+        where: {
+          year: year,
+        },
+      });
+
+      // Create new season data
+      await prisma.season.createMany({
+        data: mappedData.seasons,
+      });
+
+      await prisma.race.createMany({
+        data: mappedData.races,
+      });
+
+      await prisma.result.createMany({
+        data: mappedData.raceResults,
+      });
+    });
+
+    logger.info("Current season update completed", {
+      year,
+      totalDrivers: mappedData.drivers.length,
+      totalTeams: mappedData.teams.length,
+      totalCircuits: mappedData.circuits.length,
+      totalRaces: mappedData.races.length,
+      totalResults: mappedData.raceResults.length,
+    });
+
+    return {
+      totalSeasonsProcessed: mappedData.seasons.length,
+      totalDriversSaved: mappedData.drivers.length,
+      totalTeamsSaved: mappedData.teams.length,
+      totalCircuitsSaved: mappedData.circuits.length,
+      totalRacesSaved: mappedData.races.length,
+      totalResultsSaved: mappedData.raceResults.length,
+      years: mappedData.seasons.map((s) => s.year),
+      message: "Current season data successfully updated.",
+    };
+  } catch (error) {
+    logger.error("Failed to update current season data", { error, year });
     throw error;
   }
 };
