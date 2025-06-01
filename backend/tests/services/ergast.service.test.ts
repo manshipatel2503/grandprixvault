@@ -11,19 +11,26 @@ import {
 import { mapErgastData } from "../../src/mapper/ergast.mapper";
 import { mockStandingsTable, mockRaceTable } from "../__mocks__/ergast.mock";
 import { RaceTable, StandingsTable } from "../../src/types/ergast.types";
+import { Driver, Team, Circuit } from "../../src/types/database.types";
 
 type MockPrismaClient = {
   driver: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
     deleteMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
+    findMany: jest.Mock<() => Promise<Driver[]>>;
+    upsert: jest.Mock<() => Promise<Driver>>;
   };
   team: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
     deleteMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
+    findMany: jest.Mock<() => Promise<Team[]>>;
+    upsert: jest.Mock<() => Promise<Team>>;
   };
   circuit: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
     deleteMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
+    findMany: jest.Mock<() => Promise<Circuit[]>>;
+    upsert: jest.Mock<() => Promise<Circuit>>;
   };
   season: {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
@@ -38,6 +45,9 @@ type MockPrismaClient = {
     createMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
     deleteMany: jest.Mock<() => Promise<Prisma.BatchPayload>>;
   };
+  $transaction: jest.Mock<
+    (callback: (tx: MockPrismaClient) => Promise<void>) => Promise<void>
+  >;
 };
 
 jest.mock("../../src/connections/prisma", () => {
@@ -45,14 +55,20 @@ jest.mock("../../src/connections/prisma", () => {
     driver: {
       createMany: jest.fn(),
       deleteMany: jest.fn(),
+      findMany: jest.fn(),
+      upsert: jest.fn(),
     },
     team: {
       createMany: jest.fn(),
       deleteMany: jest.fn(),
+      findMany: jest.fn(),
+      upsert: jest.fn(),
     },
     circuit: {
       createMany: jest.fn(),
       deleteMany: jest.fn(),
+      findMany: jest.fn(),
+      upsert: jest.fn(),
     },
     season: {
       createMany: jest.fn(),
@@ -67,6 +83,7 @@ jest.mock("../../src/connections/prisma", () => {
       createMany: jest.fn(),
       deleteMany: jest.fn(),
     },
+    $transaction: jest.fn((callback) => callback(mockPrisma)),
   };
 
   return {
@@ -107,29 +124,52 @@ describe("saveAllSeasons", () => {
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockResolvedValue(mockRaceTable);
+
+    // Mock existing entities
+    const mockDriver: Driver = {
+      id: "driver-1",
+      slug: "lewis-hamilton",
+      given_name: "Lewis",
+      family_name: "Hamilton",
+      permanent_number: 44,
+      code: "HAM",
+      nationality: "British",
+      date_of_birth: new Date("1985-01-07"),
+    };
+
+    const mockTeam: Team = {
+      id: "team-1",
+      slug: "mercedes",
+      name: "Mercedes",
+      nationality: "German",
+      url: "http://example.com/mercedes",
+    };
+
+    const mockCircuit: Circuit = {
+      id: "circuit-1",
+      slug: "red_bull_ring",
+      name: "Red Bull Ring",
+      url: "http://example.com/red-bull-ring",
+      city: "Spielberg",
+      country: "Austria",
+      latitude: 47.2197,
+      longitude: 14.7647,
+    };
+
+    (
+      prisma.driver.findMany as unknown as jest.Mock<() => Promise<Driver[]>>
+    ).mockResolvedValue([mockDriver]);
+    (
+      prisma.team.findMany as unknown as jest.Mock<() => Promise<Team[]>>
+    ).mockResolvedValue([mockTeam]);
+    (
+      prisma.circuit.findMany as unknown as jest.Mock<() => Promise<Circuit[]>>
+    ).mockResolvedValue([mockCircuit]);
+
     (mapErgastData as jest.Mock).mockReturnValue({
-      drivers: [
-        {
-          slug: "lewis-hamilton",
-          name: "Lewis Hamilton",
-          nationality: "British",
-          dateOfBirth: "1985-01-07",
-        },
-      ],
-      teams: [
-        {
-          id: "mercedes",
-          name: "Mercedes",
-          nationality: "German",
-        },
-      ],
-      circuits: [
-        {
-          id: "red_bull_ring",
-          name: "Red Bull Ring",
-          country: "Austria",
-        },
-      ],
+      drivers: [mockDriver],
+      teams: [mockTeam],
+      circuits: [mockCircuit],
       seasons: [
         {
           year: 2020,
@@ -156,6 +196,18 @@ describe("saveAllSeasons", () => {
         },
       ],
     });
+
+    // Mock upsert responses
+    (
+      prisma.driver.upsert as unknown as jest.Mock<() => Promise<Driver>>
+    ).mockResolvedValue(mockDriver);
+    (
+      prisma.team.upsert as unknown as jest.Mock<() => Promise<Team>>
+    ).mockResolvedValue(mockTeam);
+    (
+      prisma.circuit.upsert as unknown as jest.Mock<() => Promise<Circuit>>
+    ).mockResolvedValue(mockCircuit);
+
     (
       prisma.driver.createMany as jest.Mock<() => Promise<{ count: number }>>
     ).mockResolvedValue({ count: 1 });
@@ -200,6 +252,16 @@ describe("saveAllSeasons", () => {
       years: [2020],
       message: "New seasons successfully saved to the database.",
     });
+
+    // Verify that existing entities were fetched
+    expect(prisma.driver.findMany).toHaveBeenCalled();
+    expect(prisma.team.findMany).toHaveBeenCalled();
+    expect(prisma.circuit.findMany).toHaveBeenCalled();
+
+    // Verify that upsert was called for each entity
+    expect(prisma.driver.upsert).toHaveBeenCalled();
+    expect(prisma.team.upsert).toHaveBeenCalled();
+    expect(prisma.circuit.upsert).toHaveBeenCalled();
   });
 
   it("should handle errors during season fetch without crashing", async () => {
@@ -264,40 +326,82 @@ describe("saveAllSeasons", () => {
     (
       utils.fetchRaceResults as jest.Mock<() => Promise<RaceTable>>
     ).mockResolvedValue(mockRaceTable);
+
+    // Mock existing entities
+    const mockDriver: Driver = {
+      id: "driver-1",
+      slug: "lewis-hamilton",
+      given_name: "Lewis",
+      family_name: "Hamilton",
+      permanent_number: 44,
+      code: "HAM",
+      nationality: "British",
+      date_of_birth: new Date("1985-01-07"),
+    };
+
+    const mockTeam: Team = {
+      id: "team-1",
+      slug: "mercedes",
+      name: "Mercedes",
+      nationality: "German",
+      url: "http://example.com/mercedes",
+    };
+
+    const mockCircuit: Circuit = {
+      id: "circuit-1",
+      slug: "red_bull_ring",
+      name: "Red Bull Ring",
+      url: "http://example.com/red-bull-ring",
+      city: "Spielberg",
+      country: "Austria",
+      latitude: 47.2197,
+      longitude: 14.7647,
+    };
+
+    (
+      prisma.driver.findMany as unknown as jest.Mock<() => Promise<Driver[]>>
+    ).mockResolvedValue([mockDriver]);
+    (
+      prisma.team.findMany as unknown as jest.Mock<() => Promise<Team[]>>
+    ).mockResolvedValue([mockTeam]);
+    (
+      prisma.circuit.findMany as unknown as jest.Mock<() => Promise<Circuit[]>>
+    ).mockResolvedValue([mockCircuit]);
+
     (mapErgastData as jest.Mock).mockReturnValue({
-      drivers: [
+      drivers: [mockDriver],
+      teams: [mockTeam],
+      circuits: [mockCircuit],
+      seasons: [
         {
-          slug: "test",
-          name: "Test",
-          nationality: "Test",
-          dateOfBirth: "2000-01-01",
+          year: 2020,
+          isActive: false,
         },
       ],
-      teams: [{ id: "test", name: "Test", nationality: "Test" }],
-      circuits: [{ id: "test", name: "Test", country: "Test" }],
-      seasons: [{ year: 2020, isActive: false }],
       races: [
         {
-          id: "test",
+          id: "2020-1",
           seasonYear: 2020,
           round: 1,
-          name: "Test",
-          date: "2020-01-01",
+          name: "Austrian Grand Prix",
+          date: "2020-07-05",
         },
       ],
       raceResults: [
         {
-          id: "test",
-          raceId: "test",
-          driverId: "test",
-          teamId: "test",
+          id: "2020-1-1",
+          raceId: "2020-1",
+          driverId: "lewis-hamilton",
+          teamId: "mercedes",
           position: 1,
           points: 25,
         },
       ],
     });
+
+    // Mock upsert to fail
     (
-      prisma.driver.createMany as jest.Mock<() => Promise<Prisma.BatchPayload>>
+      prisma.driver.upsert as unknown as jest.Mock<() => Promise<Driver>>
     ).mockRejectedValue(new Error("Database error"));
 
     await expect(saveAllSeasons(2020, 2020)).rejects.toThrow("Database error");

@@ -54,6 +54,9 @@ services:
         condition: service_healthy
     env_file:
       - ../backend/.env
+    env:
+      REDIS_URL: "redis://redis:6379"
+      DATABASE_URL: "postgresql://postgres:postgress@postgres:5432/postgres?schema=public"
     networks:
       - f1-network
     healthcheck:

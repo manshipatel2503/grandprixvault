@@ -9,11 +9,11 @@ import {
   errorHandler,
   notFoundHandler,
 } from "./middleware/error.middleware";
-import { saveAllSeasons } from "./services/ergast.service";
 import { swaggerSpec } from "./config/swagger";
 import { apiLimiter, helmetConfig } from "./middleware";
 import { corsOptions } from "./config/cors.config";
 import { performHealthCheck } from "./services/health.service";
+import { syncDatabase } from "./jobs/f1DataSync.job";
 
 dotenv.config();
 
@@ -38,14 +38,11 @@ app.get(
   })
 );
 
-app.get("/temp", async (req, res) => {
-  const result = await saveAllSeasons(2005, 2025);
-  res.json({ data: result });
-});
 
 app.use("/api/races", raceRoutes);
 app.use("/api/seasons", seasonRoutes);
-
+// sync database
+syncDatabase();
 app.use(notFoundHandler);
 app.use(errorHandler);
 

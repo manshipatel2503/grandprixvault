@@ -89,37 +89,62 @@ export const saveAllSeasons = async (
   }
 
   try {
-    const mappedData = mapErgastData(allDriverStandings, allRaceResults);
+    // Fetch existing entities
+    const existingDrivers = await prisma.driver.findMany();
+    const existingTeams = await prisma.team.findMany();
+    const existingCircuits = await prisma.circuit.findMany();
 
-    await prisma.driver.createMany({
-      data: mappedData.drivers,
-      skipDuplicates: true,
-    });
+    // Map the data using the mapper
+    const mappedData = mapErgastData(
+      allDriverStandings,
+      allRaceResults,
+      existingDrivers,
+      existingTeams,
+      existingCircuits
+    );
 
-    await prisma.team.createMany({
-      data: mappedData.teams,
-      skipDuplicates: true,
-    });
+    // First, upsert drivers, teams, and circuits to ensure they exist
+    for (const driver of mappedData.drivers) {
+      await prisma.driver.upsert({
+        where: { slug: driver.slug },
+        update: driver,
+        create: driver,
+      });
+    }
 
-    await prisma.circuit.createMany({
-      data: mappedData.circuits,
-      skipDuplicates: true,
-    });
+    for (const team of mappedData.teams) {
+      await prisma.team.upsert({
+        where: { slug: team.slug },
+        update: team,
+        create: team,
+      });
+    }
 
-    await prisma.season.createMany({
-      data: mappedData.seasons,
-      skipDuplicates: true,
-    });
+    for (const circuit of mappedData.circuits) {
+      await prisma.circuit.upsert({
+        where: { slug: circuit.slug },
+        update: circuit,
+        create: circuit,
+      });
+    }
 
-    await prisma.race.createMany({
-      data: mappedData.races,
-      skipDuplicates: true,
+    await prisma.$transaction(async (prisma) => {
+      await prisma.season.createMany({
+        data: mappedData.seasons,
+        skipDuplicates: true,
+      });
+    
+      await prisma.race.createMany({
+        data: mappedData.races,
+        skipDuplicates: true,
+      });
+    
+      await prisma.result.createMany({
+        data: mappedData.raceResults,
+        skipDuplicates: true,
+      });
     });
-
-    await prisma.result.createMany({
-      data: mappedData.raceResults,
-      skipDuplicates: true,
-    });
+    
 
     logger.info("Data import completed", {
       totalSeasons: mappedData.seasons.length,
@@ -152,12 +177,15 @@ export const saveAllSeasons = async (
 
 export const deleteAllData = async () => {
   try {
+    logger.info("deletion started");
+
     await prisma.result.deleteMany();
     await prisma.race.deleteMany();
     await prisma.circuit.deleteMany();
     await prisma.season.deleteMany();
     await prisma.team.deleteMany();
     await prisma.driver.deleteMany();
+    return { message: "data deleted" };
   } catch (error) {
     logger.error("Failed to delete existing data", { error });
     throw error;

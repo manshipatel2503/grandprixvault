@@ -8,6 +8,7 @@ import {
 } from "../types/api.types";
 import { BadRequestError, NotFoundError } from "../utils/app-error-utils";
 import { asyncHandler } from "../middleware/error.middleware";
+import { END_YEAR, START_YEAR } from "../constant";
 
 /**
  * Controller for handling race-related requests
@@ -24,8 +25,7 @@ export const getRaceWinnersByYear = asyncHandler(
       if (isNaN(yearNum) || year.length !== 4) {
         return next(new BadRequestError("Invalid year format"));
       }
-      // Example: Only allow years from 2005 to 2023
-      if (yearNum < 2005 || yearNum > 2023) {
+      if (yearNum < START_YEAR || yearNum > END_YEAR) {
         return next(new BadRequestError("Year out of range"));
       }
       const winners = await getRaceWinnersByYearService(yearNum);

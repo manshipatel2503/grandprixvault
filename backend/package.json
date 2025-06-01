@@ -6,7 +6,7 @@
   "scripts": {
     "start": "npm run serve-dev",
     "serve": "node build/src/index.js",
-    "serve-dev": "nodemon build/src/index.js",
+    "serve-dev": "nodemon src/index.ts",
     "build": "npm run clean && npm run build-ts",
     "clean": "rimraf ./build",
     "build-ts": "tsc",
@@ -15,6 +15,7 @@
     "test:ci": "jest --ci --coverage --reporters=default --reporters=jest-junit",
     "db:deploy": "npx prisma migrate deploy"
   },
+  
   "keywords": [],
   "jest-junit": {
     "outputDirectory": ".",
@@ -29,6 +30,7 @@
   "license": "ISC",
   "dependencies": {
     "@prisma/client": "^6.8.2",
+    "@types/node-cron": "^3.0.11",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "@types/uuid": "^10.0.0",
@@ -39,6 +41,7 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
+    "node-cron": "^4.1.0",
     "redis": "^5.1.0",
     "swagger-jsdoc": "^6.2.8",
     "swagger-ui-express": "^5.0.1",

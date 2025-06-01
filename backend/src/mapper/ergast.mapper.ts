@@ -64,7 +64,10 @@ const mapCircuit = (circuit: ErgastCircuit, id: string): Circuit => {
 
 export const mapErgastData = (
   standingsData: StandingsTable[],
-  raceResultData: RaceTable[]
+  raceResultData: RaceTable[],
+  existingDrivers: Driver[],
+  existingTeams: Team[],
+  existingCircuits: Circuit[]
 ): ErgastToDbMappedResponse => {
   const driversMap = new Map<string, Driver>();
   const constructorsMap = new Map<string, Team>();
@@ -73,6 +76,17 @@ export const mapErgastData = (
   const seasons: Season[] = [];
   const races: Race[] = [];
   const raceResults: RaceResult[] = [];
+
+  // Create maps for existing entities
+  existingDrivers.forEach((driver) => {
+    driversMap.set(driver.slug, driver);
+  });
+  existingTeams.forEach((team) => {
+    constructorsMap.set(team.slug, team);
+  });
+  existingCircuits.forEach((circuit) => {
+    circuitsMap.set(circuit.slug, circuit);
+  });
 
   for (const standingTable of standingsData) {
     if (
@@ -95,22 +109,25 @@ export const mapErgastData = (
 
     // Add driver if not exists
     const driver = champion.Driver;
-    if (!driversMap.has(driver.driverId)) {
+    const driverSlug = `${driver.givenName.toLowerCase()}-${driver.familyName.toLowerCase()}`;
+    if (!driversMap.has(driverSlug)) {
       const driverId = uuidv4();
-      driversMap.set(driver.driverId, mapDriver(driver, driverId));
+      const newDriver = mapDriver(driver, driverId);
+      newDriver.slug = driverSlug;
+      driversMap.set(driverSlug, newDriver);
     }
-    const mappedDriver = driversMap.get(driver.driverId)!;
+    const mappedDriver = driversMap.get(driverSlug)!;
 
     // Add constructor if not exists
     const constructor = champion.Constructors[0];
-    if (!constructorsMap.has(constructor.constructorId)) {
+    const teamSlug = constructor.name.toLowerCase().replace(/\s+/g, "-");
+    if (!constructorsMap.has(teamSlug)) {
       const teamId = uuidv4();
-      constructorsMap.set(
-        constructor.constructorId,
-        mapTeam(constructor, teamId)
-      );
+      const newTeam = mapTeam(constructor, teamId);
+      newTeam.slug = teamSlug;
+      constructorsMap.set(teamSlug, newTeam);
     }
-    const mappedTeam = constructorsMap.get(constructor.constructorId)!;
+    const mappedTeam = constructorsMap.get(teamSlug)!;
 
     seasons.push({
       id: uuidv4(),
@@ -126,11 +143,14 @@ export const mapErgastData = (
     for (const race of seasonRaces.Races) {
       // Add circuit if not exists
       const circuit = race.Circuit;
-      if (!circuitsMap.has(circuit.circuitId)) {
+      const circuitSlug = circuit.circuitId;
+      if (!circuitsMap.has(circuitSlug)) {
         const circuitId = uuidv4();
-        circuitsMap.set(circuit.circuitId, mapCircuit(circuit, circuitId));
+        const newCircuit = mapCircuit(circuit, circuitId);
+        newCircuit.slug = circuitSlug;
+        circuitsMap.set(circuitSlug, newCircuit);
       }
-      const mappedCircuit = circuitsMap.get(circuit.circuitId)!;
+      const mappedCircuit = circuitsMap.get(circuitSlug)!;
 
       // Create race entity
       const raceId = uuidv4();
@@ -147,22 +167,25 @@ export const mapErgastData = (
       for (const result of race.Results) {
         // Add driver if not exists
         const driver = result.Driver;
-        if (!driversMap.has(driver.driverId)) {
+        const driverSlug = `${driver.givenName.toLowerCase()}-${driver.familyName.toLowerCase()}`;
+        if (!driversMap.has(driverSlug)) {
           const driverId = uuidv4();
-          driversMap.set(driver.driverId, mapDriver(driver, driverId));
+          const newDriver = mapDriver(driver, driverId);
+          newDriver.slug = driverSlug;
+          driversMap.set(driverSlug, newDriver);
         }
-        const mappedDriver = driversMap.get(driver.driverId)!;
+        const mappedDriver = driversMap.get(driverSlug)!;
 
         // Add constructor if not exists
         const constructor = result.Constructor;
-        if (!constructorsMap.has(constructor.constructorId)) {
+        const teamSlug = constructor.name.toLowerCase().replace(/\s+/g, "-");
+        if (!constructorsMap.has(teamSlug)) {
           const teamId = uuidv4();
-          constructorsMap.set(
-            constructor.constructorId,
-            mapTeam(constructor, teamId)
-          );
+          const newTeam = mapTeam(constructor, teamId);
+          newTeam.slug = teamSlug;
+          constructorsMap.set(teamSlug, newTeam);
         }
-        const mappedTeam = constructorsMap.get(constructor.constructorId)!;
+        const mappedTeam = constructorsMap.get(teamSlug)!;
 
         // Create race result entity
         raceResults.push({
