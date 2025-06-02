@@ -66,22 +66,30 @@ export const DataTable = <T extends object>({
   }, [data, sortField, sortDirection, columns]);
 
   if (isLoading)
-    return <div className="p-4 border rounded text-center text-muted-foreground">Loading...</div>;
+    return (
+      <div className="p-4 border rounded text-center text-muted-foreground min-h-[200px] flex items-center justify-center">
+        Loading...
+      </div>
+    );
 
   if (error)
     return (
-      <div className="p-4 border rounded text-center text-destructive">Error: {error.message}</div>
+      <div className="p-4 border rounded text-center text-destructive min-h-[200px] flex items-center justify-center">
+        Error: {error.message}
+      </div>
     );
 
   if (!data.length)
     return (
-      <div className="p-4 border rounded text-center text-muted-foreground">No data available</div>
+      <div className="p-4 border rounded text-center text-muted-foreground min-h-[200px] flex items-center justify-center">
+        No data available
+      </div>
     );
 
   return (
-    <div className="overflow-auto border rounded-lg shadow-sm">
+    <div className="overflow-auto border rounded-lg shadow-sm min-h-[200px]">
       <table className="min-w-full divide-y divide-border">
-        <thead className="bg-muted">
+        <thead className="bg-muted sticky top-0">
           <tr>
             {columns.map((col) => (
               <th
@@ -128,12 +136,12 @@ export const DataTable = <T extends object>({
           {sortedData.map((row) => (
             <tr
               key={String(row[keyField])}
-              className={`hover:bg-muted/50 transition-colors duration-150 border-b border-border  ${
+              className={`hover:bg-muted/50 transition-colors duration-150 border-b border-border ${
                 rowClassName ? rowClassName(row) : ''
               }`}
             >
               {columns.map((col) => (
-                <td key={String(col.key)} className="px-6 py-4 whitespace-nowrap text-sm ">
+                <td key={String(col.key)} className="px-6 py-4 whitespace-nowrap text-sm">
                   {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
                 </td>
               ))}

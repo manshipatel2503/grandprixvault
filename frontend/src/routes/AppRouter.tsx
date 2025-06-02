@@ -7,7 +7,6 @@ const Races = lazy(() => import('../pages/races/Races'));
 
 export function AppRouter() {
   return (
-    <main>
       <Suspense fallback={<Loader />}>
         <Routes>
           <Route path="/" element={<Navigate to="/champions" />} />
@@ -15,6 +14,5 @@ export function AppRouter() {
           <Route path="/races/:year" element={<Races />} />
         </Routes>
       </Suspense>
-    </main>
   );
 }

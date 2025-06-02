@@ -5,10 +5,8 @@ services:
     hostname: postgres_db
     container_name: postgres_db
     restart: always
-    environment:
-      POSTGRES_DB: postgres
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgress
+    env_file:
+      - ../backend/.env
     ports:
       - "5433:5432"
     volumes:
@@ -46,7 +44,7 @@ services:
       - ../backend:/app     
       - /app/node_modules
     ports:
-      - "3000:4000"
+      - "3000:3000"
     depends_on:
       postgres_db:
         condition: service_healthy
@@ -54,9 +52,6 @@ services:
         condition: service_healthy
     env_file:
       - ../backend/.env
-    env:
-      REDIS_URL: "redis://redis:6379"
-      DATABASE_URL: "postgresql://postgres:postgress@postgres:5432/postgres?schema=public"
     networks:
       - f1-network
     healthcheck:

@@ -7,8 +7,9 @@ import { Typography } from '@/components/atoms/typography/Typography';
 import { useState, useMemo, useEffect } from 'react';
 import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/Logger';
-import { Header, SearchBox } from '@/components/molecules';
+import {  SearchBox } from '@/components/molecules';
 import { getRaceWinnersByYear } from '@/services/f1Service';
+import { Layout } from '@/components/organisms';
 
 export const Races = () => {
   const { year } = useParams<{ year: string }>();
@@ -28,7 +29,6 @@ export const Races = () => {
   } = useQuery({
     queryKey: ['race-winners', yearNumber],
     queryFn: () => getRaceWinnersByYear(yearNumber),
-    staleTime: 1000 * 60 * 60 * 2,
   });
 
   const filteredRaces = useMemo(() => {
@@ -146,8 +146,7 @@ export const Races = () => {
   if (isLoading) {
     logger.debug('Loading race data', { year: yearNumber });
     return (
-      <>
-        <Header />
+      <Layout>
         <div className="container mx-auto px-4 py-8">
           <div
             className="flex justify-center items-center min-h-[400px]"
@@ -157,27 +156,26 @@ export const Races = () => {
             <Loader size="lg" color="text-primary" />
           </div>
         </div>
-      </>
+      </Layout>
     );
   }
 
   if (error) {
     logger.error('Error loading race data', { year: yearNumber, error });
     return (
-      <>
-        <Header />
+      <Layout>
         <div className="container mx-auto px-4 py-8">
           <div className="text-center text-red-500 py-8" role="alert">
             Error loading race data. Please try again later.
           </div>
         </div>
-      </>
+      </Layout>
     );
   }
 
   return (
-    <>
-      <Header />
+    
+    <Layout >
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -213,7 +211,7 @@ export const Races = () => {
           />
         </div>
       </div>
-    </>
+   </Layout>
   );
 };
 

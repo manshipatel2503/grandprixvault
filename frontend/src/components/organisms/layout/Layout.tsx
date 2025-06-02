@@ -9,7 +9,9 @@ export const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
-      <main className="flex-1 max-w-7xl mx-auto px-2 sm:px-4 lg:px-3 py-8 w-full">{children}</main>
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full min-h-[calc(100vh-200px)]">
+        {children}
+      </main>
       <Footer />
     </div>
   );

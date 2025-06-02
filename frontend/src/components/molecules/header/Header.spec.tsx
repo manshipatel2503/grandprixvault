@@ -25,13 +25,24 @@ describe(Header.name, () => {
     expect(screen.getByRole('button', { name: /toggle theme/i })).toBeInTheDocument();
   });
 
-  it('shows navigation link on races page', () => {
+  it('shows navigation links on races page', () => {
     renderWithRouter('/races/2024');
 
-    const navLink = screen.getByRole('link', { name: /back to seasons champions/i });
-    expect(navLink).toBeInTheDocument();
-    expect(navLink).toHaveAttribute('href', '/champions');
-    expect(navLink).toHaveTextContent('Seasons Champions');
+    const navLinks = screen.getAllByRole('link', { name: /back to seasons champions/i });
+    expect(navLinks).toHaveLength(2);
+
+    // Verify both links have correct attributes
+    navLinks.forEach((link) => {
+      expect(link).toBeInTheDocument();
+      expect(link).toHaveAttribute('href', '/champions');
+      expect(link).toHaveTextContent('Champions');
+    });
+
+    // Verify one link is for desktop and one for mobile
+    const desktopLink = navLinks[0];
+    const mobileLink = navLinks[1];
+    expect(desktopLink).toHaveClass('hidden', 'sm:inline-flex');
+    expect(mobileLink.parentElement).toHaveClass('sm:hidden');
   });
 
   it('does not show navigation link on champions page', () => {

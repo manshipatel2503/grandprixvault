@@ -9,6 +9,7 @@ import prisma from "../connections/prisma";
 import { delay } from "../utils/common-utils";
 import logger from "../config/logger";
 import { API_DELAY } from "../constant";
+import { clearCache } from "./cache.service";
 
 export interface SaveSeasonsResult {
   totalSeasonsProcessed: number;
@@ -144,6 +145,10 @@ export const saveAllSeasons = async (
         skipDuplicates: true,
       });
     });
+
+    if (seasons.length > 0) {
+      await clearCache();
+    }
 
     logger.info("Data import completed", {
       totalSeasons: mappedData.seasons.length,
@@ -281,6 +286,8 @@ export const updateCurrentSeason = async (
         data: mappedData.raceResults,
       });
     });
+
+    await clearCache();
 
     logger.info("Current season update completed", {
       year,

@@ -2,11 +2,11 @@ import { Typography } from '@/components/atoms';
 
 export const Footer = () => {
   return (
-    <footer className="bg-gradient-to-r from-brand-red to-brand-red-dark mt-auto text-white">
+    <footer className="bg-gradient-to-r from-brand-red to-brand-red-dark mt-auto text-white min-h-[200px] w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Brand */}
-          <div className="space-y-2">
+          <div className="space-y-2 min-h-[80px]">
             <Typography variant="h3" className="text-white">
               F1 Champions
             </Typography>
@@ -16,7 +16,7 @@ export const Footer = () => {
           </div>
 
           {/* Placeholder Info */}
-          <div className="space-y-2">
+          <div className="space-y-2 min-h-[80px]">
             <Typography variant="h4" className="text-white">
               Did You Know?
             </Typography>
@@ -26,7 +26,7 @@ export const Footer = () => {
           </div>
 
           {/* Contact Info or Static Text */}
-          <div className="space-y-2">
+          <div className="space-y-2 min-h-[80px]">
             <Typography variant="h4" className="text-white">
               Stay Curious
             </Typography>

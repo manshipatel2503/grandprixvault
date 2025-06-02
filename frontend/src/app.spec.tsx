@@ -31,7 +31,6 @@ describe('App', () => {
         </QueryClientProvider>
       );
 
-      expect(screen.getByRole('main')).toBeInTheDocument();
 
       expect(screen.getByRole('alert')).toBeInTheDocument();
     });

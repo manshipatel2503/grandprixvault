@@ -20,11 +20,12 @@ const Champions = () => {
   } = useQuery({
     queryKey: ['champions'],
     queryFn: getSeasonChampions,
-    staleTime: 1000 * 60 * 60 * 2,
   });
 
   const filteredChampions = useMemo(() => {
-    if (!searchTerm.trim()) return champions;
+    if (!searchTerm.trim()) {
+      return [...champions].sort((a, b) => b.year - a.year);
+    }
 
     const searchLower = searchTerm.toLowerCase();
     const filtered = champions.filter((champion) => {
@@ -36,20 +37,22 @@ const Champions = () => {
       );
     });
 
-    return filtered;
+    return filtered.sort((a, b) => b.year - a.year);
   }, [champions, searchTerm]);
 
-  const handleChampionClick = useCallback((champion: SeasonChampion) => {
-    logger.info('Champion selected', {
-      year: champion.year,
-      driver: champion.driverName,
-    });
+  const handleChampionClick = useCallback(
+    (champion: SeasonChampion) => {
+      logger.info('Champion selected', {
+        year: champion.year,
+        driver: champion.driverName,
+      });
 
-    navigate(`/races/${champion.year}`, {
-      state: { selectedChampion: champion },
-    });
-  }, [navigate, logger]);
-
+      navigate(`/races/${champion.year}`, {
+        state: { selectedChampion: champion },
+      });
+    },
+    [navigate, logger]
+  );
 
   if (isLoading) {
     return (

@@ -37,12 +37,12 @@ describe("Race Routes", () => {
 
     it("should handle no race winners found", async () => {
       (getRaceWinnersByYear as jest.Mock).mockImplementation((req, res) => {
-        res.status(404).json(mockNotFoundError);
+        res.status(400).json(mockNotFoundError);
       });
 
       const response = await request(app).get("/api/races/9999/winners");
 
-      expect(response.status).toBe(404);
+      expect(response.status).toBe(400);
       expect(response.body).toHaveProperty("success", false);
       expect(response.body).toHaveProperty("message");
     });

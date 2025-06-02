@@ -11,7 +11,7 @@ export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
       role="alert"
       aria-labelledby={summaryId}
       className={clsx(
-        'toast p-4 rounded-md shadow-md pointer-events-auto max-w-md w-full grid gap-2 border',
+        'toast p-4 rounded-md shadow-md pointer-events-auto max-w-md w-full grid gap-2 border min-h-[80px]',
         {
           'bg-success/10 text-success border-success/20': kind === 'success',
           'bg-warning/10 text-warning border-warning/20': kind === 'warning',
@@ -19,8 +19,8 @@ export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
         }
       )}
     >
-      <div className="flex justify-between items-start">
-        <div>
+      <div className="flex justify-between items-start min-h-[40px]">
+        <div className="space-y-1">
           <div id={summaryId} className="font-semibold">
             {summary}
           </div>

@@ -93,17 +93,27 @@ jest.mock("../../src/connections/prisma", () => {
   };
 });
 
-jest.mock("../../src/utils/ergast.api");
+jest.mock("../../src/utils/ergast.api", () => ({
+  fetchDriverStandings: jest.fn<() => Promise<StandingsTable>>(),
+  fetchRaceResults: jest.fn<() => Promise<RaceTable>>(),
+  getSeasons: jest.fn<() => Promise<number[]>>(),
+}));
+
 jest.mock("../../src/config/logger", () => ({
   __esModule: true,
   default: {
-    info: jest.fn(),
-    error: jest.fn(),
-    warn: jest.fn(),
-    debug: jest.fn(),
+    info: jest.fn<() => void>(),
+    error: jest.fn<() => void>(),
   },
 }));
-jest.mock("../../src/mapper/ergast.mapper");
+
+jest.mock("../../src/mapper/ergast.mapper", () => ({
+  mapErgastData: jest.fn<() => any>(),
+}));
+
+jest.mock("../../src/services/cache.service", () => ({
+  clearCache: jest.fn<() => Promise<void>>(),
+}));
 
 describe("saveAllSeasons", () => {
   beforeEach(() => {

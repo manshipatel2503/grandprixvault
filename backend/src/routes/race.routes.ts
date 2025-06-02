@@ -5,6 +5,8 @@ import {
   RaceWinnersResponse,
   ErrorResponse,
 } from "../types/api.types";
+import { raceYearParamSchema } from "../validators/race.validator";
+import { validate } from "../middleware/validation.middleware";
 
 const router = express.Router();
 
@@ -197,6 +199,7 @@ const router = express.Router();
  */
 router.get<RaceYearParams, RaceWinnersResponse | ErrorResponse>(
   "/:year/winners",
+  validate(raceYearParamSchema),
   getRaceWinnersByYear
 );
 

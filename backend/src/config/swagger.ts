@@ -9,7 +9,6 @@ const options: swaggerJsdoc.Options = {
       description: "API for Formula 1 race data and statistics",
       contact: {
         name: "API Support",
-        email: "support@grandprixvault.com",
       },
     },
     servers: [

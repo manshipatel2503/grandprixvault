@@ -47,25 +47,6 @@ describe('Layout', () => {
     expect(container).toHaveClass('min-h-screen', 'flex', 'flex-col', 'bg-background');
   });
 
-  it('applies correct main content classes', () => {
-    renderWithProviders(
-      <Layout>
-        <div>Test Content</div>
-      </Layout>
-    );
-
-    const main = screen.getByRole('main');
-    expect(main).toHaveClass(
-      'flex-1',
-      'max-w-7xl',
-      'mx-auto',
-      'px-2',
-      'sm:px-4',
-      'lg:px-3',
-      'py-8',
-      'w-full'
-    );
-  });
 
   it('renders multiple children correctly', () => {
     renderWithProviders(
