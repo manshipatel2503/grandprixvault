@@ -1,8 +1,9 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import { asyncHandler } from "../../src/middleware/error.middleware";
 import { NotFoundError } from "../../src/utils/app-error-utils";
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
 describe("Error Middleware", () => {
   let mockReq: Partial<Request>;
   let mockRes: Partial<Response>;
@@ -22,7 +23,7 @@ describe("Error Middleware", () => {
   });
 
   it("should handle successful async operations", async () => {
-    const handler = asyncHandler(async (req, res, next) => {
+    const handler = asyncHandler(async (_req, res, _next) => {
       res.status(200).json({ success: true });
     });
 
@@ -34,7 +35,7 @@ describe("Error Middleware", () => {
   });
 
   it("should handle NotFoundError", async () => {
-    const handler = asyncHandler(async (req, res, next) => {
+    const handler = asyncHandler(async (_req, _res, _next) => {
       throw new NotFoundError("Resource not found");
     });
 
@@ -47,7 +48,7 @@ describe("Error Middleware", () => {
 
   it("should handle generic errors", async () => {
     const error = new Error("Something went wrong");
-    const handler = asyncHandler(async (req, res, next) => {
+    const handler = asyncHandler(async (_req, _res, _next) => {
       throw error;
     });
 
@@ -57,5 +58,5 @@ describe("Error Middleware", () => {
     expect(mockStatus).not.toHaveBeenCalled();
     expect(mockJson).not.toHaveBeenCalled();
   });
-
 });
+/* eslint-enable @typescript-eslint/no-unused-vars */

@@ -6,13 +6,13 @@ const CACHE_KEY_SEASON_CHAMPIONS = "seasonChampions";
 
 /**
  * Fetches all season champions, ordered by year ascending.
- * 
+ *
  * This service first attempts to retrieve cached data for all season champions.
  * If cached data is found, it returns it immediately.
  * Otherwise, it queries the database to get all seasons with related champion and team data,
  * maps the data into the SeasonChampion format,
  * caches the result for subsequent requests, and then returns it.
- * 
+ *
  * @returns Promise resolving to an array of SeasonChampion objects.
  */
 export const getAllSeasonChampionsService = async (): Promise<
@@ -30,19 +30,32 @@ export const getAllSeasonChampionsService = async (): Promise<
     },
   });
 
-  const champions = seasons.map((season) => {
-    return {
-      year: season.year,
-      driverId: season.champion.id,
-      driverName: `${season.champion.given_name} ${season.champion.family_name}`,
-      driverNationality: season.champion.nationality,
-      constructorId: season.team.id,
-      constructorName: season.team.name,
-      points: season.champion_points,
-      wins: season.champion_wins,
-      constructorUrl: season.team.url,
-    };
-  });
+  const champions = seasons.map(
+    (season: {
+      year: number;
+      champion: {
+        id: string;
+        given_name: string;
+        family_name: string;
+        nationality: string;
+      };
+      team: { id: string; name: string; url: string };
+      champion_points: number;
+      champion_wins: number;
+    }) => {
+      return {
+        year: season.year,
+        driverId: season.champion.id,
+        driverName: `${season.champion.given_name} ${season.champion.family_name}`,
+        driverNationality: season.champion.nationality,
+        constructorId: season.team.id,
+        constructorName: season.team.name,
+        points: season.champion_points,
+        wins: season.champion_wins,
+        constructorUrl: season.team.url,
+      };
+    }
+  );
 
   await setCachedData(CACHE_KEY_SEASON_CHAMPIONS, champions);
 

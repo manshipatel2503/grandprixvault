@@ -18,7 +18,7 @@ RUN npx prisma generate
 RUN npm run build
 
 # Expose the port the server listens on
-EXPOSE 4000
+EXPOSE 3000
 
 # Default command
 CMD ["sh", "-c", "npm run db:deploy && npm run seed && npm run start"]

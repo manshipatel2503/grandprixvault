@@ -1,10 +1,7 @@
 import { getRaceWinnersByYear } from "../../src/controllers/race.controller";
 import { getRaceWinnersByYearService } from "../../src/services";
-import {
-  NotFoundError,
-} from "../../src/utils/app-error-utils";
+import { NotFoundError } from "../../src/utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
-import { RaceWinner } from "../../src/types";
 import { mockRaceWinner } from "../__mocks__/api-mocks";
 
 // Mock the service
@@ -33,10 +30,11 @@ describe("Race Controller", () => {
     jest.clearAllMocks();
   });
 
-
   it("should return race winners when data is available", async () => {
     mockReq.params = { year: "2023" };
-    (getRaceWinnersByYearService as jest.Mock).mockResolvedValue([mockRaceWinner]);
+    (getRaceWinnersByYearService as jest.Mock).mockResolvedValue([
+      mockRaceWinner,
+    ]);
 
     await getRaceWinnersByYear(
       mockReq as Request,

@@ -108,7 +108,7 @@ jest.mock("../../src/config/logger", () => ({
 }));
 
 jest.mock("../../src/mapper/ergast.mapper", () => ({
-  mapErgastData: jest.fn<() => any>(),
+  mapErgastData: jest.fn<() => Record<string, unknown>>(),
 }));
 
 jest.mock("../../src/services/cache.service", () => ({

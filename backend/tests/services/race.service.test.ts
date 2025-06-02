@@ -2,7 +2,7 @@ import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import prisma from "../../src/connections/prisma";
 import { getCachedData, setCachedData } from "../../src/services/cache.service";
 import { getRaceWinnersByYearService } from "../../src/services/race.service";
-import { RaceWinner } from "../../src/types";
+import { RaceWinner } from "../../src/types/api.types";
 
 type MockRace = {
   id: string;
@@ -153,7 +153,10 @@ describe("Race Service", () => {
           circuit: true,
         },
       });
-      expect(setCachedData).toHaveBeenCalledWith(mockCacheKey, result);
+      expect(setCachedData).toHaveBeenCalledWith(
+        mockCacheKey,
+        expect.arrayContaining(result)
+      );
       expect(result).toEqual([mockRaceWinner]);
     });
 

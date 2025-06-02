@@ -16,8 +16,7 @@ import { Prisma } from "@prisma/client";
 export const errorHandler: ErrorRequestHandler = (
   err: Error | AppError,
   req: Request,
-  res: Response<ErrorResponse>,
-  next: NextFunction
+  res: Response<ErrorResponse>
 ): void => {
   logger.error("Error occurred", {
     error: err,
@@ -87,7 +86,7 @@ export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
  * Usage: asyncHandler(async (req, res, next) => { ... });
  */
 export const asyncHandler = (
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<any>
+  fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
 ) => {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(fn(req, res, next)).catch(next);

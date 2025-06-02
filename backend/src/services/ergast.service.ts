@@ -10,6 +10,7 @@ import { delay } from "../utils/common-utils";
 import logger from "../config/logger";
 import { API_DELAY } from "../constant";
 import { clearCache } from "./cache.service";
+import { Prisma } from "@prisma/client";
 
 export interface SaveSeasonsResult {
   totalSeasonsProcessed: number;
@@ -76,7 +77,9 @@ export const saveAllSeasons = async (
     },
   });
 
-  const existingYears = new Set(existingSeasons.map((s) => s.year));
+  const existingYears = new Set(
+    existingSeasons.map((s: { year: number }) => s.year)
+  );
   const seasons = seasonsToFetch.filter((year) => !existingYears.has(year));
   logger.info("Seasons to import (excluding existing)", { seasons });
 
@@ -138,7 +141,7 @@ export const saveAllSeasons = async (
       });
     }
 
-    await prisma.$transaction(async (prisma) => {
+    await prisma.$transaction(async (prisma: Prisma.TransactionClient) => {
       await prisma.season.createMany({
         data: mappedData.seasons,
         skipDuplicates: true,
@@ -175,7 +178,7 @@ export const saveAllSeasons = async (
       totalCircuitsSaved: mappedData.circuits.length,
       totalRacesSaved: mappedData.races.length,
       totalResultsSaved: mappedData.raceResults.length,
-      years: mappedData.seasons.map((s) => s.year),
+      years: mappedData.seasons.map((s: { year: number }) => s.year),
       message:
         mappedData.seasons.length > 0
           ? "New seasons successfully saved to the database."
@@ -187,7 +190,6 @@ export const saveAllSeasons = async (
     throw error;
   }
 };
-
 
 /**
  * Updates current season data by deleting old data and inserting fresh data.
@@ -244,7 +246,7 @@ export const updateCurrentSeason = async (
     }
 
     // Use transaction to ensure data consistency
-    await prisma.$transaction(async (prisma) => {
+    await prisma.$transaction(async (prisma: Prisma.TransactionClient) => {
       // Delete existing season data for the year
       await prisma.result.deleteMany({
         where: {
@@ -302,7 +304,7 @@ export const updateCurrentSeason = async (
       totalCircuitsSaved: mappedData.circuits.length,
       totalRacesSaved: mappedData.races.length,
       totalResultsSaved: mappedData.raceResults.length,
-      years: mappedData.seasons.map((s) => s.year),
+      years: mappedData.seasons.map((s: { year: number }) => s.year),
       message: "Current season data successfully updated.",
     };
   } catch (error) {
@@ -310,7 +312,6 @@ export const updateCurrentSeason = async (
     throw error;
   }
 };
-
 
 export const deleteAllData = async () => {
   try {

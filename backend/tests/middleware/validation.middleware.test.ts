@@ -1,8 +1,7 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
 import { validate } from "../../src/middleware/validation.middleware";
 import { z } from "zod";
-import { ZodError } from "zod";
 
 describe("Validation Middleware", () => {
   let mockReq: Partial<Request>;

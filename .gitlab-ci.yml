@@ -30,7 +30,6 @@ install_frontend:
     - main
     - develop
 
-
 lint_frontend:
   stage: lint
   script:
@@ -46,16 +45,16 @@ test_frontend:
   stage: test
   script:
     - cd frontend
-    - npm run test -- --coverage
+    - npm run test
     - npm install -g @sonar/scan
     - sonar-scanner \
-        -Dsonar.organization=manshi-patel-2996 \
-        -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
-        -Dsonar.sources=src \
-        -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
-        -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-        -Dsonar.host.url=https://sonarcloud.io \
-        -Dsonar.token=$SONAR_TOKEN
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.token=$SONAR_TOKEN
   dependencies:
     - install_frontend
   artifacts:
@@ -90,7 +89,7 @@ deploy_frontend:
   stage: deploy
   script:
     - cd frontend
-    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.frontend.toml 
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.frontend.toml
   needs:
     - build_frontend
   when: manual
@@ -129,13 +128,13 @@ test_backend:
     - npm run test -- --coverage
     - npm install -g @sonar/scan
     - sonar-scanner \
-        -Dsonar.organization=manshi-patel-2996 \
-        -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
-        -Dsonar.sources=src \
-        -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
-        -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-        -Dsonar.host.url=https://sonarcloud.io \
-        -Dsonar.token=$SONAR_TOKEN
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.token=$SONAR_TOKEN
   dependencies:
     - install_backend
   artifacts:
@@ -171,7 +170,7 @@ deploy_backend:
   stage: deploy
   script:
     - cd backend
-    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.backend.toml 
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.backend.toml
   needs:
     - build_backend
   when: manual

@@ -56,7 +56,7 @@ describe("Health Check Module", () => {
 
       expect(result.status).toBe("healthy");
       expect(result.message).toBe("Database connection is healthy");
-      expect(prisma.$queryRaw).toHaveBeenCalledWith`SELECT 1`;
+      expect(prisma.$queryRaw).toHaveBeenCalledWith(`SELECT 1`);
     });
 
     it("returns unhealthy status when query fails", async () => {

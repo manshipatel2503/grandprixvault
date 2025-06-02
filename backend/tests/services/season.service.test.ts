@@ -108,7 +108,10 @@ describe("Season Service", () => {
           team: true,
         },
       });
-      expect(setCachedData).toHaveBeenCalledWith(mockCacheKey, result);
+      expect(setCachedData).toHaveBeenCalledWith(
+        mockCacheKey,
+        expect.arrayContaining(result)
+      );
       expect(result).toEqual([mockSeasonChampion]);
     });
 

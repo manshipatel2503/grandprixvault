@@ -21,7 +21,11 @@ export async function getCachedData(key: string) {
  * Stores data in Redis cache with a TTL (in seconds).
  * Data is stringified to JSON before storing.
  */
-export async function setCachedData(key: string, data: any, ttl = CACHE_TTL_DEFAULT) {
+export async function setCachedData(
+  key: string,
+  data: unknown,
+  ttl = CACHE_TTL_DEFAULT
+) {
   const redis = getRedisClient();
   try {
     await redis.setEx(key, ttl, JSON.stringify(data));
