@@ -6,6 +6,14 @@ A comprehensive Formula 1 data management and visualization platform that provid
 
 GrandPrixVault is a full-stack application that aggregates and presents Formula 1 racing data in an intuitive and user-friendly interface. The platform provides historical race data, driver statistics, team information, and real-time updates from the current F1 season.
 
+## 🌐 Deployment
+
+App is deployed to fly.io
+
+- Backend API: [https://grandprix-backend.fly.dev/](https://grandprix-backend.fly.dev/)
+- Frontend Application: [https://grandprix-frontend.fly.dev/](https://grandprix-frontend.fly.dev/)
+- API Documentation: [https://grandprix-backend.fly.dev/api-docs](https://grandprix-backend.fly.dev/api-docs)
+
 ## 🏗️ Architecture
 
 The project is structured into three main components:
@@ -64,15 +72,17 @@ The easiest way to run the project is using Docker Compose. This will set up all
 
    Frontend:
 
-   - `API_URL`: Backend API URL (e.g., http://localhost:4000)
+   - `API_URL`: Backend API URL (e.g., http://localhost:3000)
 
 3. Start all services:
 
    ```bash
    FROM root
    cd infrastructure
-   docker-compose up -d
+   docker-compose up --build
    ```
+
+   on docker compose up seed script runs that might take some time to feed data to database on first run
 
 4. Access the applications:
 

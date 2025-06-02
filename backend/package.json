@@ -14,7 +14,9 @@
     "test": "jest --coverage --reporters=default --reporters=jest-junit",
     "test:ci": "jest --ci --coverage --reporters=default --reporters=jest-junit",
     "db:deploy": "npx prisma migrate deploy",
-    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\""
+    "lint": "eslint \"src/**/*.ts\" \"tests/**/*.ts\"",
+    "start:all": "npm run db:deploy && npm run seed && npm run start"
+
   },
   "keywords": [],
   "jest-junit": {

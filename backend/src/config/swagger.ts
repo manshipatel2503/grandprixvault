@@ -1,6 +1,6 @@
 /**
  * Swagger configuration for API documentation
- * 
+ *
  * - Defines basic info about the API (title, version, description)
  * - Lists server URLs where the API is hosted (e.g., localhost for development)
  * - Organizes endpoints with tags like "Races" and "Seasons"
@@ -9,6 +9,11 @@
  */
 
 import swaggerJsdoc from "swagger-jsdoc";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+const API_URL = "https://grandprix-backend.fly.dev";
 
 const options: swaggerJsdoc.Options = {
   definition: {
@@ -23,8 +28,11 @@ const options: swaggerJsdoc.Options = {
     },
     servers: [
       {
-        url: "http://localhost:3000",
-        description: "Development server",
+        url: API_URL,
+        description:
+          process.env.NODE_ENV === "production"
+            ? "Production server"
+            : "Development server",
       },
     ],
     tags: [

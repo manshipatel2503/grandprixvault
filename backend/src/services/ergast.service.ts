@@ -65,7 +65,6 @@ export const saveAllSeasons = async (
 ): Promise<SaveSeasonsResult> => {
   logger.info("Starting data import", { fromYear, toYear });
   const seasonsToFetch = await getSeasons(fromYear, toYear);
-
   const existingSeasons = await prisma.season.findMany({
     where: {
       year: {
