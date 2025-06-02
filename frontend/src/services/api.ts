@@ -1,3 +1,10 @@
+/**
+ * Axios API client with error handling and debounced toast notifications.
+ *
+ * - Configured with base URL, JSON headers, and 10s timeout.
+ * - Response interceptor shows error toasts based on status codes.
+ * - Toasts are debounced per unique error key (3 seconds) to avoid spam.
+ */
 import axios from 'axios';
 import type { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import type { ErrorResponse } from '../types/api';
@@ -5,7 +12,7 @@ import { createToast } from '../components/molecules';
 
 // Debounce mechanism for toasts
 const toastDebounce: Record<string, number> = {};
-const DEBOUNCE_TIME = 3000; // 3 seconds
+const DEBOUNCE_TIME = 3000;
 
 const showDebouncedToast = (
   key: string,

@@ -13,6 +13,11 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
+/**
+ * ThemeProvider manages light/dark theme state, persists user preference in localStorage,
+ * and applies the current theme to the document root via a data attribute.
+ * Provides a context with current theme and a toggle function for consuming components.
+ */
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = localStorage.getItem('theme');

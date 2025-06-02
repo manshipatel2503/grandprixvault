@@ -2,7 +2,7 @@ import { describe, test, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Typography, type TypographyVariant } from './Typography';
 
-describe('<Typography />', () => {
+describe(Typography.name, () => {
   test.each([
     ['h1', 'h1', 'text-4xl font-bold tracking-tight'],
     ['h2', 'h2', 'text-3xl font-semibold tracking-tight'],

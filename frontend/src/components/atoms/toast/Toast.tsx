@@ -3,6 +3,10 @@ import clsx from 'clsx';
 import { useId } from 'react';
 import type { ToastProps } from '../../../types/toast';
 
+/**
+ * Toast notification component displaying a message with optional details.
+ * Supports success, warning, and error variants with dismiss button.
+ */
 export const Toast = ({ kind, summary, details, onDismiss }: ToastProps) => {
   const summaryId = useId();
 

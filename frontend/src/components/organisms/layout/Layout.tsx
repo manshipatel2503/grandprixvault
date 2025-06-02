@@ -5,6 +5,10 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+/**
+ * Layout component providing a page structure with a fixed Header, Footer,
+ * and a main content area that grows to fill the viewport height.
+ */
 export const Layout = ({ children }: LayoutProps) => {
   return (
     <div className="min-h-screen flex flex-col bg-background">

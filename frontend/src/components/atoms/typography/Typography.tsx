@@ -9,6 +9,10 @@ interface TypographyProps {
   children: React.ReactNode;
 }
 
+/**
+ * Typography component for rendering text with semantic HTML elements and predefined styles.
+ * Supports headings (h1-h4), body, small, and muted text variants with customizable className.
+ */
 export const Typography = ({ variant = 'body', className = '', children }: TypographyProps) => {
   const variantClasses = {
     h1: 'text-4xl font-bold tracking-tight',

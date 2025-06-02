@@ -9,6 +9,14 @@ import { Loader } from '@/components/atoms';
 import { logger } from '@/utils/Logger';
 import { getSeasonChampions } from '@/services/f1Service';
 
+/**
+ * Champions Component
+ * 
+ * Fetches and displays a searchable list of Formula 1 World Champions.
+ * Features client-side filtering, sorting by year, and navigation on card click.
+ * Handles loading and error states with ARIA roles for accessibility.
+ * Uses memoization for performance and logs key user interactions.
+ */
 const Champions = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();

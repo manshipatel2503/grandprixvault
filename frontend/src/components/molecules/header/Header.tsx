@@ -1,7 +1,6 @@
 import { Trophy } from 'lucide-react';
-import { Typography } from '../../atoms/typography/Typography';
-import { ThemeToggle } from '@/components/atoms';
 import { useLocation, Link } from 'react-router-dom';
+import { Typography,ThemeToggle } from '@/components/atoms';
 
 const NavigationLink = ({ className }: { className?: string }) => (
 <Link

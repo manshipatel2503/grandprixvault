@@ -5,7 +5,10 @@ variables:
   FLYCTL_INSTALL: "$HOME/.fly"
 
 stages:
+  - install
+  - lint
   - test
+  - build
   - deploy
 
 .fly_setup:
@@ -14,21 +17,47 @@ stages:
     - curl -L https://fly.io/install.sh | sh
     - $FLYCTL_INSTALL/bin/flyctl auth token $FLY_API_TOKEN
 
+# ---------------------- FRONTEND ----------------------
+install_frontend:
+  stage: install
+  script:
+    - cd frontend
+    - npm ci
+  artifacts:
+    paths:
+      - frontend/node_modules
+  only:
+    - main
+    - develop
+
+
+lint_frontend:
+  stage: lint
+  script:
+    - cd frontend
+    - npm run lint
+  dependencies:
+    - install_frontend
+  only:
+    - main
+    - develop
+
 test_frontend:
   stage: test
   script:
     - cd frontend
-    - npm ci
-    - npm run test
+    - npm run test -- --coverage
     - npm install -g @sonar/scan
     - sonar-scanner \
-      -Dsonar.organization=manshi-patel-2996 \
-      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
-      -Dsonar.sources=src \
-      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-      -Dsonar.host.url=https://sonarcloud.io \
-      -Dsonar.token=$SONAR_TOKEN
+        -Dsonar.organization=manshi-patel-2996 \
+        -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
+        -Dsonar.sources=src \
+        -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+        -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+        -Dsonar.host.url=https://sonarcloud.io \
+        -Dsonar.token=$SONAR_TOKEN
+  dependencies:
+    - install_frontend
   artifacts:
     when: always
     reports:
@@ -42,31 +71,16 @@ test_frontend:
     - main
     - develop
 
-test_backend:
-  stage: test
+build_frontend:
+  stage: build
   script:
-    - cd backend
-    - npm ci
-    - npm run test
-    - npm install -g @sonar/scan
-    - sonar-scanner \
-      -Dsonar.organization=manshi-patel-2996 \
-      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
-      -Dsonar.sources=src \
-      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
-      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
-      -Dsonar.host.url=https://sonarcloud.io \
-      -Dsonar.token=$SONAR_TOKEN
+    - cd frontend
+    - npm run build
+  dependencies:
+    - install_frontend
   artifacts:
-    when: always
-    reports:
-      junit: backend/junit.xml
-      coverage_report:
-        coverage_format: cobertura
-        path: backend/coverage/cobertura-coverage.xml
     paths:
-      - backend/coverage/
-  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'      
+      - frontend/dist
   only:
     - main
     - develop
@@ -78,8 +92,79 @@ deploy_frontend:
     - cd frontend
     - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.frontend.toml 
   needs:
-    - test_frontend
+    - build_frontend
   when: manual
+  only:
+    - main
+    - develop
+# ---------------------- BACKEND ----------------------
+
+install_backend:
+  stage: install
+  script:
+    - cd backend
+    - npm ci
+  artifacts:
+    paths:
+      - backend/node_modules
+  only:
+    - main
+    - develop
+
+lint_backend:
+  stage: lint
+  script:
+    - cd backend
+    - npm run lint
+  dependencies:
+    - install_backend
+  only:
+    - main
+    - develop
+
+test_backend:
+  stage: test
+  script:
+    - cd backend
+    - npm run test -- --coverage
+    - npm install -g @sonar/scan
+    - sonar-scanner \
+        -Dsonar.organization=manshi-patel-2996 \
+        -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
+        -Dsonar.sources=src \
+        -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+        -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+        -Dsonar.host.url=https://sonarcloud.io \
+        -Dsonar.token=$SONAR_TOKEN
+  dependencies:
+    - install_backend
+  artifacts:
+    when: always
+    reports:
+      junit: backend/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage/cobertura-coverage.xml
+    paths:
+      - backend/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - main
+    - develop
+
+build_backend:
+  stage: build
+  script:
+    - cd backend
+    - npm run build
+  dependencies:
+    - install_backend
+  artifacts:
+    paths:
+      - backend/dist
+  only:
+    - main
+    - develop
 
 deploy_backend:
   extends: .fly_setup
@@ -88,5 +173,8 @@ deploy_backend:
     - cd backend
     - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.backend.toml 
   needs:
-    - test_backend
+    - build_backend
   when: manual
+  only:
+    - main
+    - develop

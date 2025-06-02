@@ -1,11 +1,17 @@
 import { Calendar, Trophy, Flag, Building2, ExternalLink } from 'lucide-react';
-import { Typography } from '../../atoms/typography/Typography';
+import { Typography } from '@/components/atoms';
 import type { SeasonChampion } from '../../../types/api';
 
 interface ChampionCardProps extends SeasonChampion {
   onClick?: () => void;
 }
 
+/**
+ * ChampionCard component displays detailed information about a Formula 1 season champion.
+ * Shows year, driver name with optional profile link, points scored, nationality, and constructor info.
+ * Constructor and driver links open in a new tab without triggering the card's onClick event.
+ * The card is keyboard accessible and includes visual hover/focus effects.
+ */
 export const ChampionCard = ({ onClick, ...champion }: ChampionCardProps) => {
   const handleConstructorClick = (e: React.MouseEvent) => {
     e.stopPropagation();

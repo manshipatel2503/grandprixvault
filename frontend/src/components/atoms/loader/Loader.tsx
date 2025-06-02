@@ -3,6 +3,10 @@ interface LoaderProps {
   color?: string;
 }
 
+/**
+ * A simple animated spinner component with customizable size and color.
+ * Useful for indicating loading states in the UI.
+ */
 export const Loader = ({ size = 'md', color = 'text-primary' }: LoaderProps) => {
   const sizeClasses = {
     sm: 'h-4 w-4',

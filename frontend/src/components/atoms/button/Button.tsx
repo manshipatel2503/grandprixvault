@@ -19,6 +19,7 @@ export const Button = ({
   disabled = false,
   ariaLabel = '',
 }: ButtonProps) => {
+  // Base styles shared by all buttons
   const baseStyles =
     'inline-flex items-center justify-center font-medium rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
 

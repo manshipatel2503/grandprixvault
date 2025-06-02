@@ -17,6 +17,10 @@ type CreateToastFn = (props: CreateToastProps) => () => void;
 
 let definedToastFn: CreateToastFn;
 
+/**  Toaster component manages a stack of toast notifications, supporting auto-dismiss after a timeout
+/ and manual dismissal via a close button. The exported createToast function allows adding toasts
+/ from anywhere once the Toaster is mounted. */
+
 export const createToast: CreateToastFn = (toast): (() => void) => {
   if (!definedToastFn) {
     throw new Error('Toaster not mounted');

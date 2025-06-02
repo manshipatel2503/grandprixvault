@@ -2,6 +2,10 @@ import { Moon, Sun } from 'lucide-react';
 import { Button } from '../button/Button';
 import { useTheme } from '@/hooks/useTheme';
 
+/**
+ * ThemeToggle button to switch between light and dark themes.
+ * Displays sun or moon icon based on current theme state.
+ */
 export const ThemeToggle = () => {
   const { theme, toggleTheme } = useTheme();
 

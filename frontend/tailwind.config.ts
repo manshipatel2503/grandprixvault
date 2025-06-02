@@ -13,6 +13,11 @@ export default {
       },
       fontWeight: designTokens.fontWeight,
       lineHeight: designTokens.lineHeight,
+      boxShadow: designTokens.boxShadow,
+      zIndex: designTokens.zIndex,
+      letterSpacing: designTokens.letterSpacing,
+      borderRadius: designTokens.borderRadius,
+
     },
   },
   plugins: [],

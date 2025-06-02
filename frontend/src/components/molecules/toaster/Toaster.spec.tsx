@@ -2,7 +2,7 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import { vi } from 'vitest';
 import { Toaster, createToast } from './Toaster';
 
-describe('Toaster', () => {
+describe(Toaster.name, () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });

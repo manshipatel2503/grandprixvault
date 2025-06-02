@@ -5,6 +5,9 @@ import { vi } from 'vitest';
 
 vi.mock('@/components/atoms', () => ({
   ThemeToggle: () => <button>Toggle Theme</button>,
+  Typography: ({ children, ...props }: { children: React.ReactNode }) => (
+    <div {...props}>{children}</div>
+  ),
 }));
 
 const renderWithRouter = (initialRoute: string) => {

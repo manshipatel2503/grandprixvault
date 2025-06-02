@@ -2,6 +2,7 @@ import type { FallbackProps } from 'react-error-boundary';
 import { Button } from '../button/Button';
 import { Typography } from '../typography/Typography';
 
+// Fallback UI component to be shown when an error is caught by ErrorBoundary
 export function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div

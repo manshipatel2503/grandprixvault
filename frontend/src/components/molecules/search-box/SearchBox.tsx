@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { Input } from '../../atoms/input/Input';
+import { Input } from '@/components/atoms';
 
 interface SearchBarProps {
   value: string;
@@ -8,6 +8,7 @@ interface SearchBarProps {
   className?: string;
 }
 
+// SearchBox: input with search icon and clear button, supports controlled value and accessibility.
 export const SearchBox = ({
   value,
   onChange,

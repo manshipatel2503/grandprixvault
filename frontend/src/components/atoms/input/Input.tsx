@@ -1,4 +1,3 @@
-// atoms/Input.tsx
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
 import { clsx } from 'clsx';
 
@@ -9,6 +8,10 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   required?: boolean;
 }
 
+/**
+ * A reusable and accessible input component with optional label, description, and error message.
+ * Supports forwarding refs and integrates well with form validation.
+ */
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   ({ className, label, error, description, required, id, ...props }, ref) => {
     const generatedId = useId();

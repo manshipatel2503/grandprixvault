@@ -1,3 +1,13 @@
+/**
+ * Design Tokens Configuration
+ *
+ * This file defines the project's design tokens including colors, spacing,
+ * typography, border radius, shadows, and more. All values are mapped to CSS variables
+ * to ensure consistent theming and easy customization.
+ *
+ * These tokens are used throughout the Tailwind config and the application
+ * to maintain a unified design system.
+ */
 import { fontFamily } from 'tailwindcss/defaultTheme';
 
 export const designTokens = {

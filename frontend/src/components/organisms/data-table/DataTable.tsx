@@ -20,6 +20,19 @@ interface DataTableProps<T> {
   rowClassName?: (row: T) => string;
 }
 
+/**
+ * DataTable component renders sortable tabular data with customizable columns and row rendering.
+ * Supports loading, error, and empty states with keyboard and screen reader accessible sorting controls.
+ *
+ * @template T - Generic type for row data
+ * @param {T[]} data - Array of row data
+ * @param {TableColumn<T>[]} columns - Column definitions with optional sorting and custom cell rendering
+ * @param {keyof T} keyField - Unique key field in data rows for stable React keys
+ * @param {boolean} [isLoading] - Shows loading state when true
+ * @param {Error | null} [error] - Shows error message if present
+ * @param {(row: T) => string} [rowClassName] - Optional function to add custom class names to rows
+ * @returns JSX.Element
+ */
 export const DataTable = <T extends object>({
   data,
   columns,
