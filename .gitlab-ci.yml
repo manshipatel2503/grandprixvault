@@ -95,7 +95,6 @@ deploy_frontend:
   when: manual
   only:
     - main
-    - develop
 # ---------------------- BACKEND ----------------------
 
 install_backend:
@@ -160,7 +159,7 @@ build_backend:
     - install_backend
   artifacts:
     paths:
-      - backend/dist
+      - backend/build
   only:
     - main
     - develop
@@ -176,4 +175,3 @@ deploy_backend:
   when: manual
   only:
     - main
-    - develop

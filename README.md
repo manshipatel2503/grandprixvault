@@ -69,6 +69,7 @@ The easiest way to run the project is using Docker Compose. This will set up all
    - `POSTGRES_DB`: Database name
    - `REDIS_HOST`: Redis host (e.g., localhost)
    - `REDIS_PORT`: Redis port (default: 6379)
+   I have added env.example file with exact information for ease, since these are services that will be created on docker
 
    Frontend:
 
