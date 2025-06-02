@@ -138,8 +138,8 @@ npm test
 ### Infrastructure
 
 - **Docker Compose**: Multi-container orchestration
-- **Nginx**: Reverse proxy and load balancing
-- **GitHub Actions**: CI/CD pipeline
+- **Nginx**: Reverse proxy 
+- **Gitlab**: CI/CD pipeline
 
 ## Architecture
 
@@ -209,7 +209,7 @@ The Grand Prix Vault system follows a modern microservices architecture with the
 
 - **Containerization**: Docker for consistent environments
 - **Orchestration**: Docker Compose for local development
-- **CI/CD**: GitHub Actions for automated testing and deployment
+- **CI/CD**: Gitlab for automated testing and deployment
 
 ### Data Flow
 
