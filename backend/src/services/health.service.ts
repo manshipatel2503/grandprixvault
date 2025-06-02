@@ -17,6 +17,10 @@ interface HealthCheckResponse {
   overall: "healthy" | "unhealthy";
 }
 
+/**
+ * Checks Redis connectivity by sending a PING command.
+ * Returns health status indicating whether Redis is reachable.
+ */
 export const checkRedisHealth = async (): Promise<HealthStatus> => {
   const redis = getRedisClient();
   try {
@@ -36,6 +40,10 @@ export const checkRedisHealth = async (): Promise<HealthStatus> => {
   }
 };
 
+/**
+ * Checks database connectivity by running a simple raw SQL query.
+ * Returns health status based on whether query succeeds or fails.
+ */
 export const checkDatabaseHealth = async (): Promise<HealthStatus> => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -53,7 +61,10 @@ export const checkDatabaseHealth = async (): Promise<HealthStatus> => {
     };
   }
 };
-
+/**
+ * Basic synchronous check that server is running.
+ * Always returns healthy since if this function runs, server is alive.
+ */
 export const checkServerHealth = (): HealthStatus => {
   return {
     status: "healthy",
@@ -62,6 +73,10 @@ export const checkServerHealth = (): HealthStatus => {
   };
 };
 
+/**
+ * Checks Ergast API availability by sending a GET request to the current season endpoint.
+ * Returns healthy if status 200 received, otherwise unhealthy.
+ */
 export const checkErgastApiHealth = async (): Promise<HealthStatus> => {
   try {
     const response = await axios.get("http://ergast.com/api/f1/current.json");
@@ -85,6 +100,7 @@ export const checkErgastApiHealth = async (): Promise<HealthStatus> => {
   }
 };
 
+// Determines overall health based on individual statuses.
 export const performHealthCheck = async (): Promise<HealthCheckResponse> => {
   const [redisHealth, databaseHealth, ergastApiHealth] = await Promise.all([
     checkRedisHealth(),

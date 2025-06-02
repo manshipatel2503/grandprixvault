@@ -2,4 +2,4 @@ export {
   fetchDriverStandings,
   fetchRaceResults,
   getSeasons,
-} from "./ergast.api";
+} from "./ergast-api-utils";

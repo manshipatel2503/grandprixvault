@@ -1,7 +1,20 @@
 import prisma from "../connections/prisma";
-import { RaceWinner } from "../types";
+import {  RaceWinner } from "../types";
 import { getCachedData, setCachedData } from "./cache.service";
 
+/**
+ * Retrieves the race winners for a given year.
+ * 
+ * This function first checks if the data for the specified year is cached.
+ * If cached data exists, it returns that to improve performance.
+ * Otherwise, it queries the database for races in the given year,
+ * including the winner results, their drivers and teams, and circuit info.
+ * 
+ * The results are then mapped into the RaceWinner format and cached for future requests.
+ * 
+ * @param year - The racing season year to fetch winners for.
+ * @returns A promise resolving to an array of RaceWinner objects.
+ */
 export const getRaceWinnersByYearService = async (
   year: number
 ): Promise<RaceWinner[]> => {
@@ -32,7 +45,7 @@ export const getRaceWinnersByYearService = async (
   });
 
   const winners = races
-    .map((race: any) => {
+    .map((race) => {
       const winner = race.results[0];
       if (!winner?.driver || !winner?.team) return null;
 

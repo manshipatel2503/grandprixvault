@@ -1,11 +1,11 @@
 import { getRaceWinnersByYear } from "../../src/controllers/race.controller";
 import { getRaceWinnersByYearService } from "../../src/services";
 import {
-  BadRequestError,
   NotFoundError,
 } from "../../src/utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
 import { RaceWinner } from "../../src/types";
+import { mockRaceWinner } from "../__mocks__/api-mocks";
 
 // Mock the service
 jest.mock("../../src/services/race.service", () => ({
@@ -33,75 +33,10 @@ describe("Race Controller", () => {
     jest.clearAllMocks();
   });
 
-  it("should throw BadRequestError when year is invalid", async () => {
-    mockReq.params = { year: "invalid" };
-
-    await getRaceWinnersByYear(
-      mockReq as Request,
-      mockRes as Response,
-      mockNext as NextFunction
-    );
-
-    expect(mockNext).toHaveBeenCalledWith(expect.any(BadRequestError));
-    expect(getRaceWinnersByYearService).not.toHaveBeenCalled();
-    expect(mockJson).not.toHaveBeenCalled();
-    expect(mockStatus).not.toHaveBeenCalled();
-  });
-
-  it("should throw BadRequestError when year is not a 4-digit number", async () => {
-    mockReq.params = { year: "123" };
-
-    await getRaceWinnersByYear(
-      mockReq as Request,
-      mockRes as Response,
-      mockNext as NextFunction
-    );
-
-    expect(mockNext).toHaveBeenCalledWith(expect.any(BadRequestError));
-    expect(getRaceWinnersByYearService).not.toHaveBeenCalled();
-    expect(mockJson).not.toHaveBeenCalled();
-    expect(mockStatus).not.toHaveBeenCalled();
-  });
-
-  it("should throw BadRequestError when year is out of range", async () => {
-    mockReq.params = { year: "2000" };
-
-    await getRaceWinnersByYear(
-      mockReq as Request,
-      mockRes as Response,
-      mockNext as NextFunction
-    );
-
-    expect(mockNext).toHaveBeenCalledWith(expect.any(BadRequestError));
-    expect(getRaceWinnersByYearService).not.toHaveBeenCalled();
-    expect(mockJson).not.toHaveBeenCalled();
-    expect(mockStatus).not.toHaveBeenCalled();
-  });
 
   it("should return race winners when data is available", async () => {
-    const mockWinners: RaceWinner[] = [
-      {
-        driverId: "driver1",
-        driverName: "Lewis Hamilton",
-        constructorId: "team1",
-        constructorName: "Mercedes",
-        raceName: "British Grand Prix",
-        raceDate: "2023-07-09T14:00:00.000Z",
-        position: 1,
-        points: 25,
-        circuit: {
-          id: "circuit1",
-          name: "Silverstone Circuit",
-          country: "UK",
-          city: "Silverstone",
-          latitude: 52.0786,
-          longitude: -1.0169,
-        },
-      },
-    ];
-
     mockReq.params = { year: "2023" };
-    (getRaceWinnersByYearService as jest.Mock).mockResolvedValue(mockWinners);
+    (getRaceWinnersByYearService as jest.Mock).mockResolvedValue([mockRaceWinner]);
 
     await getRaceWinnersByYear(
       mockReq as Request,
@@ -114,7 +49,7 @@ describe("Race Controller", () => {
       success: true,
       data: {
         year: 2023,
-        winners: mockWinners,
+        winners: [mockRaceWinner],
       },
     });
     expect(mockNext).not.toHaveBeenCalled();

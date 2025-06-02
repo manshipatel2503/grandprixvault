@@ -1,3 +1,13 @@
+/**
+ * Swagger configuration for API documentation
+ * 
+ * - Defines basic info about the API (title, version, description)
+ * - Lists server URLs where the API is hosted (e.g., localhost for development)
+ * - Organizes endpoints with tags like "Races" and "Seasons"
+ * - Specifies where to find API route files to generate docs automatically
+ * - Exports the Swagger specification object used to serve API docs
+ */
+
 import swaggerJsdoc from "swagger-jsdoc";
 
 const options: swaggerJsdoc.Options = {
@@ -27,15 +37,7 @@ const options: swaggerJsdoc.Options = {
         description: "Season related endpoints",
       },
     ],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: "http",
-          scheme: "bearer",
-          bearerFormat: "JWT",
-        },
-      },
-    },
+    components: {},
   },
   apis: ["./src/routes/*.ts"],
 };

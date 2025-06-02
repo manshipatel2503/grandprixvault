@@ -1,3 +1,15 @@
+/**
+ * Winston logger setup for the app:
+ * 
+ * - Logs go to the console and files
+ * - Console logs are colorized for better readability
+ * - Errors are saved in 'logs/error.log'
+ * - All logs are saved in 'logs/combined.log'
+ * - Each log file is max 5MB, up to 5 files kept
+ * - Logs are in JSON format with timestamps and error stack traces
+ * - Log level can be set via LOG_LEVEL environment variable (default: "info")
+ */
+
 import winston from "winston";
 
 const logger = winston.createLogger({

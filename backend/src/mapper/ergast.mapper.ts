@@ -1,3 +1,7 @@
+/**
+ * Maps data from the external Ergast API format to the internal database schema format.
+ * Ensures existing entities are reused and new ones are created with unique IDs.
+ */
 import {
   Driver,
   Team,

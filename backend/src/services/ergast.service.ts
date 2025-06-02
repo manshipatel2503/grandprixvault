@@ -4,7 +4,7 @@ import {
   fetchDriverStandings,
   fetchRaceResults,
   getSeasons,
-} from "../utils/ergast.api";
+} from "../utils/ergast-api-utils";
 import prisma from "../connections/prisma";
 import { delay } from "../utils/common-utils";
 import logger from "../config/logger";
@@ -23,6 +23,9 @@ export interface SaveSeasonsResult {
   errors?: Array<{ year: number; error: Error }>;
 }
 
+/**
+ * Fetches and returns driver standings and race results for a given year.
+ */
 export const fetchSeasonData = async (
   year: number
 ): Promise<{
@@ -49,6 +52,12 @@ export const fetchSeasonData = async (
   }
 };
 
+/**
+ * Fetches and saves all seasons between fromYear and toYear.
+ * Skips existing seasons to avoid duplicate inserts.
+ * Uses API delay to respect rate limits.
+ * Clears cache after successful import.
+ */
 export const saveAllSeasons = async (
   fromYear: number,
   toYear: number
@@ -179,23 +188,11 @@ export const saveAllSeasons = async (
   }
 };
 
-export const deleteAllData = async () => {
-  try {
-    logger.info("deletion started");
 
-    await prisma.result.deleteMany();
-    await prisma.race.deleteMany();
-    await prisma.circuit.deleteMany();
-    await prisma.season.deleteMany();
-    await prisma.team.deleteMany();
-    await prisma.driver.deleteMany();
-    return { message: "data deleted" };
-  } catch (error) {
-    logger.error("Failed to delete existing data", { error });
-    throw error;
-  }
-};
-
+/**
+ * Updates current season data by deleting old data and inserting fresh data.
+ * Uses transaction to ensure atomicity.
+ */
 export const updateCurrentSeason = async (
   year: number
 ): Promise<SaveSeasonsResult> => {
@@ -310,6 +307,24 @@ export const updateCurrentSeason = async (
     };
   } catch (error) {
     logger.error("Failed to update current season data", { error, year });
+    throw error;
+  }
+};
+
+
+export const deleteAllData = async () => {
+  try {
+    logger.info("deletion started");
+
+    await prisma.result.deleteMany();
+    await prisma.race.deleteMany();
+    await prisma.circuit.deleteMany();
+    await prisma.season.deleteMany();
+    await prisma.team.deleteMany();
+    await prisma.driver.deleteMany();
+    return { message: "data deleted" };
+  } catch (error) {
+    logger.error("Failed to delete existing data", { error });
     throw error;
   }
 };

@@ -4,6 +4,7 @@ import * as seasonService from "../../src/services";
 import { NotFoundError } from "../../src/utils/app-error-utils";
 import { Request, Response, NextFunction } from "express";
 import { SeasonChampion } from "../../src/types/api.types";
+import { mockSeasonChampion } from "../__mocks__/api-mocks";
 
 describe("Season Controller", () => {
   let mockReq: Partial<Request>;
@@ -24,23 +25,11 @@ describe("Season Controller", () => {
   });
 
   it("should return season champions", async () => {
-    const mockData: SeasonChampion[] = [
-      {
-        year: 2020,
-        driverId: "driver1",
-        driverName: "Lewis Hamilton",
-        driverNationality: "British",
-        constructorId: "team1",
-        constructorName: "Mercedes",
-        constructorUrl: "http://mercedes.com",
-        points: 300,
-        wins: 10,
-      },
-    ];
+
 
     jest
       .spyOn(seasonService, "getAllSeasonChampionsService")
-      .mockResolvedValue(mockData);
+      .mockResolvedValue([mockSeasonChampion]);
 
     await getAllSeasonChampions(
       mockReq as Request,
@@ -49,7 +38,7 @@ describe("Season Controller", () => {
     );
 
     expect(mockStatus).toHaveBeenCalledWith(200);
-    expect(mockJson).toHaveBeenCalledWith({ success: true, data: mockData });
+    expect(mockJson).toHaveBeenCalledWith({ success: true, data: [mockSeasonChampion] });
     expect(mockNext).not.toHaveBeenCalled();
   });
 

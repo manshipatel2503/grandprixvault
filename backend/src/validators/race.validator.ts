@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { END_YEAR, START_YEAR } from "../constant";
 
+// Schema to validate the 'year' route parameter for race-related endpoints
 export const raceYearParamSchema = z.object({
   params: z.object({
     year: z
@@ -7,7 +9,7 @@ export const raceYearParamSchema = z.object({
       .regex(/^\d{4}$/, "Year must be a 4-digit number")
       .refine((val) => {
         const year = parseInt(val);
-        return year >= 2005 && year <= new Date().getFullYear();
-      }, "Year must be between 2005 and current year"),
+        return year >= START_YEAR && year <= END_YEAR;
+      }, `Year must be between ${START_YEAR} and ${END_YEAR}`),
   }),
 });

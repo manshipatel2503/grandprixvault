@@ -1,3 +1,6 @@
+/* Create and reuse a single PrismaClient instance
+ * to avoid multiple connections
+ * during development*/
 import { PrismaClient } from "@prisma/client";
 
 const prismaClientSingleton = () => {

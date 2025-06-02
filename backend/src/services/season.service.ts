@@ -4,6 +4,17 @@ import { getCachedData, setCachedData } from "./cache.service";
 
 const CACHE_KEY_SEASON_CHAMPIONS = "seasonChampions";
 
+/**
+ * Fetches all season champions, ordered by year ascending.
+ * 
+ * This service first attempts to retrieve cached data for all season champions.
+ * If cached data is found, it returns it immediately.
+ * Otherwise, it queries the database to get all seasons with related champion and team data,
+ * maps the data into the SeasonChampion format,
+ * caches the result for subsequent requests, and then returns it.
+ * 
+ * @returns Promise resolving to an array of SeasonChampion objects.
+ */
 export const getAllSeasonChampionsService = async (): Promise<
   SeasonChampion[]
 > => {

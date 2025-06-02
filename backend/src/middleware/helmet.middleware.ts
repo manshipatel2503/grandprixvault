@@ -1,3 +1,11 @@
+/**
+ * Helmet security middleware configuration.
+ * 
+ * - Content Security Policy restricts resource loading to self-origin.
+ * - Frameguard denies framing to prevent clickjacking.
+ * - Hides X-Powered-By header to avoid leaking tech stack info.
+ * - Prevents MIME sniffing with noSniff.
+ */
 import helmet from "helmet";
 
 export const helmetConfig = [

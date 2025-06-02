@@ -1,6 +1,11 @@
 import { getRedisClient } from "../config/redis";
 import logger from "../config/logger";
+import { CACHE_TTL_DEFAULT } from "../constant";
 
+/**
+ * Retrieves cached data by key from Redis.
+ * Parses JSON string back to object. Returns null if not found or error occurs.
+ */
 export async function getCachedData(key: string) {
   const redis = getRedisClient();
   try {
@@ -12,7 +17,11 @@ export async function getCachedData(key: string) {
   }
 }
 
-export async function setCachedData(key: string, data: any, ttl = 3600) {
+/**
+ * Stores data in Redis cache with a TTL (in seconds).
+ * Data is stringified to JSON before storing.
+ */
+export async function setCachedData(key: string, data: any, ttl = CACHE_TTL_DEFAULT) {
   const redis = getRedisClient();
   try {
     await redis.setEx(key, ttl, JSON.stringify(data));
@@ -21,6 +30,11 @@ export async function setCachedData(key: string, data: any, ttl = 3600) {
   }
 }
 
+/**
+ * Clears cached keys matching a pattern (default '*').
+ * Returns the number of keys deleted.
+ * Throws on error.
+ */
 export async function clearCache(pattern: string = "*") {
   const redis = getRedisClient();
   try {

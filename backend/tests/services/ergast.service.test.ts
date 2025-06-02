@@ -1,7 +1,7 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { PrismaClient, Prisma } from "@prisma/client";
 import prisma from "../../src/connections/prisma";
-import * as utils from "../../src/utils/ergast.api";
+import * as utils from "../../src/utils/ergast-api-utils";
 import logger from "../../src/config/logger";
 import {
   saveAllSeasons,
@@ -93,7 +93,7 @@ jest.mock("../../src/connections/prisma", () => {
   };
 });
 
-jest.mock("../../src/utils/ergast.api", () => ({
+jest.mock("../../src/utils/ergast-api-utils", () => ({
   fetchDriverStandings: jest.fn<() => Promise<StandingsTable>>(),
   fetchRaceResults: jest.fn<() => Promise<RaceTable>>(),
   getSeasons: jest.fn<() => Promise<number[]>>(),

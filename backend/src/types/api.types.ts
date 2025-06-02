@@ -1,3 +1,4 @@
+// api reponse types
 import { ParamsDictionary } from "express-serve-static-core";
 
 export interface RaceWinner {

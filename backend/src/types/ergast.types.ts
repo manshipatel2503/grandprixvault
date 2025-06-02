@@ -1,3 +1,4 @@
+// types for response of ergast api (ERGAST_BASE_URL)
 export interface ErgastLocation {
   lat: string;
   long: string;

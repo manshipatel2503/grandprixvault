@@ -1,5 +1,4 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
-import { PrismaClient, Prisma } from "@prisma/client";
 import prisma from "../../src/connections/prisma";
 import { getCachedData, setCachedData } from "../../src/services/cache.service";
 import { getRaceWinnersByYearService } from "../../src/services/race.service";

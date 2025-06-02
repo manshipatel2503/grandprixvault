@@ -1,3 +1,4 @@
+// database schema types
 export type Driver = {
   id: string;
   slug: string;

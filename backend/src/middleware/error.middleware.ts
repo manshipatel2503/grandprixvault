@@ -3,7 +3,6 @@ import {
   AppError,
   BadRequestError,
   InternalServerError,
-  NotFoundError,
 } from "../utils/app-error-utils";
 import { ErrorResponse } from "../types/api.types";
 import logger from "../config/logger";
@@ -11,7 +10,8 @@ import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
 
 /**
- * Global error handling middleware
+ * Global error handling middleware for Express.
+ * Logs the error and sends a formatted JSON response based on error type.
  */
 export const errorHandler: ErrorRequestHandler = (
   err: Error | AppError,
@@ -64,6 +64,10 @@ export const errorHandler: ErrorRequestHandler = (
   });
 };
 
+/**
+ * Middleware to handle 404 Not Found errors for unmatched routes.
+ * Logs the missing route and returns a 404 JSON response.
+ */
 export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
   logger.warn("Route not found", {
     path: req.path,
@@ -79,7 +83,8 @@ export const notFoundHandler = (req: Request, res: Response<ErrorResponse>) => {
 };
 
 /**
- * Async handler wrapper to catch async errors
+ * Wrapper to catch errors from async route handlers and pass them to Express error middleware.
+ * Usage: asyncHandler(async (req, res, next) => { ... });
  */
 export const asyncHandler = (
   fn: (req: Request, res: Response, next: NextFunction) => Promise<any>

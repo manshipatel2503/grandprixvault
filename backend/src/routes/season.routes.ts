@@ -64,5 +64,4 @@ const router = express.Router();
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.get("/champions", getAllSeasonChampions);
-
 export default router;
