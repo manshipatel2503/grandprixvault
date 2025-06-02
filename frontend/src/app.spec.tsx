@@ -1,0 +1,41 @@
+import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import App from './App';
+import { vi } from 'vitest';
+
+vi.mock('./components/molecules', () => ({
+  Toaster: () => <div role="alert">Toaster</div>,
+}));
+
+vi.mock('./components/atoms/errorFallback//ErrorFallback', () => ({
+  ErrorFallback: () => <div role="alert">Error Fallback</div>,
+}));
+
+describe('App', () => {
+  const queryClient = new QueryClient();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('normal rendering', () => {
+    // Mock the AppRouter component for normal rendering
+    vi.mock('./routes/app-router', () => ({
+      AppRouter: () => <div role="main">App Router</div>,
+    }));
+
+    it('renders App component with all required providers', () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <App />
+        </QueryClientProvider>
+      );
+
+
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    });
+
+  
+  });
+
+});
