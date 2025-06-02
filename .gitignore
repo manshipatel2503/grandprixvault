@@ -1,0 +1,37 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+dist/
+build/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+
+# Testing
+coverage/
+junit.xml
+
+# Build outputs
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Docker volumes
+postgres_data/
+redis_data/
+
+# Misc
+.scannerwork/ 

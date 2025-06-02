@@ -1,13 +1,177 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
+image: node:20
+
+variables:
+  SONAR_SCANNER_OPTS: "-Xmx1024m"
+  FLYCTL_INSTALL: "$HOME/.fly"
+
 stages:
-- test
-sast:
+  - install
+  - lint
+  - test
+  - build
+  - deploy
+
+.fly_setup:
+  before_script:
+    # Install flyctl
+    - curl -L https://fly.io/install.sh | sh
+    - $FLYCTL_INSTALL/bin/flyctl auth token $FLY_API_TOKEN
+
+# ---------------------- FRONTEND ----------------------
+install_frontend:
+  stage: install
+  script:
+    - cd frontend
+    - npm ci
+  artifacts:
+    paths:
+      - frontend/node_modules
+  only:
+    - main
+    - develop
+
+lint_frontend:
+  stage: lint
+  script:
+    - cd frontend
+    - npm run lint
+  dependencies:
+    - install_frontend
+  only:
+    - main
+    - develop
+
+test_frontend:
   stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+  script:
+    - cd frontend
+    - npm run test
+    - npm install -g @sonar/scan
+    - sonar-scanner \
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-frontend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.token=$SONAR_TOKEN
+  dependencies:
+    - install_frontend
+  artifacts:
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: frontend/coverage/cobertura-coverage.xml
+    paths:
+      - frontend/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - main
+    - develop
+
+build_frontend:
+  stage: build
+  script:
+    - cd frontend
+    - npm run build
+  dependencies:
+    - install_frontend
+  artifacts:
+    paths:
+      - frontend/dist
+  only:
+    - main
+    - develop
+
+deploy_frontend:
+  extends: .fly_setup
+  stage: deploy
+  script:
+    - cd frontend
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.frontend.toml
+  needs:
+    - build_frontend
+  when: manual
+  only:
+    - main
+# ---------------------- BACKEND ----------------------
+
+install_backend:
+  stage: install
+  script:
+    - cd backend
+    - npm ci
+  artifacts:
+    paths:
+      - backend/node_modules
+  only:
+    - main
+    - develop
+
+lint_backend:
+  stage: lint
+  script:
+    - cd backend
+    - npm run lint
+  dependencies:
+    - install_backend
+  only:
+    - main
+    - develop
+
+test_backend:
+  stage: test
+  script:
+    - cd backend
+    - npm run test -- --coverage
+    - npm install -g @sonar/scan
+    - sonar-scanner \
+      -Dsonar.organization=manshi-patel-2996 \
+      -Dsonar.projectKey=manshi-patel-2996_grandprix-backend \
+      -Dsonar.sources=src \
+      -Dsonar.exclusions=**/*.test.*,**/__tests__/**,**/node_modules/**,**/dist/**,**/build/** \
+      -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info \
+      -Dsonar.host.url=https://sonarcloud.io \
+      -Dsonar.token=$SONAR_TOKEN
+  dependencies:
+    - install_backend
+  artifacts:
+    when: always
+    reports:
+      junit: backend/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage/cobertura-coverage.xml
+    paths:
+      - backend/coverage/
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - main
+    - develop
+
+build_backend:
+  stage: build
+  script:
+    - cd backend
+    - npm run build
+  dependencies:
+    - install_backend
+  artifacts:
+    paths:
+      - backend/build
+  only:
+    - main
+    - develop
+
+deploy_backend:
+  extends: .fly_setup
+  stage: deploy
+  script:
+    - cd backend
+    - $FLYCTL_INSTALL/bin/flyctl deploy --config ../infrastructure/fly.backend.toml
+  needs:
+    - build_backend
+  when: manual
+  only:
+    - main
