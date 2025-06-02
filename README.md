@@ -92,7 +92,8 @@ The backend provides a RESTful API with the following main endpoints:
 - `/api/seasons` - Season data and standings
 
 For detailed API documentation, refer to the [API Documentation](./backend/docs/api.md).
-Database diagram ![Database Schema](./backend/docs/images/db-diagram.png)
+
+Database diagram ![Database Schema](./backend/docs/db-diagram.png)
 
 ## 🧪 Testing
 
