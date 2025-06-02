@@ -1,93 +1,334 @@
 # GrandPrixVault
 
+A comprehensive Formula 1 data management and visualization platform that provides historical race data, driver statistics, and real-time updates.
 
+## 🏎️ Project Overview
 
-## Getting started
+GrandPrixVault is a full-stack application that aggregates and presents Formula 1 racing data in an intuitive and user-friendly interface. The platform provides historical race data, driver statistics, team information, and real-time updates from the current F1 season.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 🌐 Deployment
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+App is deployed to fly.io
 
-## Add your files
+- Backend API: [https://grandprix-backend.fly.dev/](https://grandprix-backend.fly.dev/)
+- Frontend Application: [https://grandprix-frontend.fly.dev/](https://grandprix-frontend.fly.dev/)
+- API Documentation: [https://grandprix-backend.fly.dev/api-docs](https://grandprix-backend.fly.dev/api-docs)
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 🏗️ Architecture
+
+The project is structured into three main components:
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/manshi.patel.2996-group/grandprixvault.git
-git branch -M main
-git push -uf origin main
+GrandPrixVault/
+├── backend/         # Node.js/Express backend with Prisma ORM
+├── frontend/        # React-based frontend application
+└── infrastructure/  # Infrastructure and deployment configurations
 ```
 
-## Integrate with your tools
+## 🚀 Getting Started
 
-- [ ] [Set up project integrations](https://gitlab.com/manshi.patel.2996-group/grandprixvault/-/settings/integrations)
+### Prerequisites
 
-## Collaborate with your team
+- Docker
+- Docker Compose
+- Git
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Quick Start with Docker Compose
 
-## Test and Deploy
+The easiest way to run the project is using Docker Compose. This will set up all necessary services including the database, backend, and frontend.
 
-Use the built-in continuous integration in GitLab.
+1. Clone the repository:
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+   ```bash
+   git clone <repository-url>
+   cd GrandPrixVault
+   ```
 
-***
+2. Environment Setup:
 
-# Editing this README
+   - The project includes `.env.example` files in both `backend/` and `frontend/` directories
+   - For Docker Compose setup, you need to modify these files as the environment variables are automatically configured
+   - If you're running services manually, copy these files to create your `.env` files and replace the placeholder values:
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+     ```bash
+     # For backend
+     cp backend/.env.example backend/.env
 
-## Suggestions for a good README
+     # For frontend
+     cp frontend/.env.example frontend/.env
+     ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+   Required environment variables for manual setup:
 
-## Name
-Choose a self-explaining name for your project.
+   Backend:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+   - `POSTGRES_USER`: Database username
+   - `POSTGRES_PASSWORD`: Database password
+   - `DB_HOST`: Database host (e.g., localhost)
+   - `DB_PORT`: Database port (default: 5432)
+   - `POSTGRES_DB`: Database name
+   - `REDIS_HOST`: Redis host (e.g., localhost)
+   - `REDIS_PORT`: Redis port (default: 6379)
+   I have added env.example file with exact information for ease, since these are services that will be created on docker
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+   Frontend:
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+   - `API_URL`: Backend API URL (e.g., http://localhost:3000)
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+3. Start all services:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+   ```bash
+   FROM root
+   cd infrastructure
+   docker-compose up --build
+   ```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+   on docker compose up seed script runs that might take some time to feed data to database on first run
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+4. Access the applications:
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+   - Frontend: http://localhost:4300
+   - Backend API: http://localhost:3000
+   - Database: localhost:5432
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+5. To stop all services:
+   ```bash
+   FROM root
+   cd infrastructure
+   docker-compose down
+   ```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Manual Setup (Alternative)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+If you prefer to run the services manually, follow these steps:
 
-## License
-For open source projects, say how it is licensed.
+#### Backend Setup
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Navigate to the backend directory:
+
+   ```bash
+   cd backend
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Set up environment variables:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Update the `.env` file with your database credentials and other configurations.
+
+4. Run database migrations:
+
+   ```bash
+   npx prisma migrate dev
+   ```
+
+5. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+#### Frontend Setup
+
+1. Navigate to the frontend directory:
+
+   ```bash
+   cd frontend
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Set up environment variables:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+## 🛠️ Technology Stack
+
+### Backend
+
+- Node.js & Express
+- Prisma ORM
+- PostgreSQL
+- TypeScript
+- Jest for testing
+- Ergast API integration
+
+### Frontend
+
+- React
+- TypeScript
+- Modern UI components
+- Responsive design
+- State management
+
+## 📚 API Documentation
+
+The backend provides a RESTful API with the following main endpoints:
+
+- `/api/drivers` - Driver information and statistics
+- `/api/teams` - Team information and performance data
+- `/api/races` - Race results and schedules
+- `/api/seasons` - Season data and standings
+
+For detailed API documentation, refer to the [API Documentation](./backend/docs/api.md).
+
+## 🧪 Testing
+
+### Backend Tests
+
+```bash
+cd backend
+npm test
+```
+
+### Frontend Tests
+
+```bash
+cd frontend
+npm test
+```
+
+## Technologies Used
+
+### Backend
+
+- **Node.js & Express**: Core server framework
+- **TypeScript**: For type-safe development
+- **Prisma**: ORM for database operations
+- **PostgreSQL**: Primary database for storing F1 data
+- **Redis**: Caching layer for improved performance
+- **Jest**: Testing framework
+- **ESLint & Prettier**: Code quality and formatting
+- **Winston**: Logging system
+- **Docker**: Containerization
+
+### Frontend
+
+- **React**: UI framework
+- **TypeScript**: Type-safe development
+- **Vite**: Build tool and development server
+- **Tailwind CSS**: Utility-first CSS framework
+- **React Query**: Data fetching and caching
+- **React Router**: Client-side routing
+- **Docker**: Containerization
+
+### Infrastructure
+
+- **Docker Compose**: Multi-container orchestration
+- **Nginx**: Reverse proxy and load balancing
+- **GitHub Actions**: CI/CD pipeline
+
+## Architecture
+
+### System Overview
+
+The Grand Prix Vault system follows a modern microservices architecture with the following key components:
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│                 │     │                 │     │                 │
+│  Frontend App   │◄────┤   Backend API   │◄────┤  External API   │
+│  (React/Vite)   │     │  (Node/Express) │     │   (Ergast F1)   │
+│                 │     │                 │     │                 │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+        ▲                       ▲
+        │                       │
+        ▼                       │
+┌─────────────────┐             │
+│                 │             │
+│   Nginx Proxy   │             │
+│                 │             │
+└─────────────────┘             │
+                                │
+                        ┌───────┴───────┐
+                        │               │
+                        ▼               ▼
+                ┌─────────────┐ ┌─────────────┐
+                │             │ │             │
+                │ PostgreSQL  │ │    Redis    │
+                │             │ │             │
+                └─────────────┘ └─────────────┘
+```
+
+### Component Details
+
+#### Frontend Layer
+
+- **React Application**: Single-page application built with React and TypeScript
+- **State Management**: React Query for server state, React Context for UI state
+- **Routing**: React Router for client-side navigation
+- **Styling**: Tailwind CSS for responsive and modern UI
+- **Build System**: Vite for fast development and optimized production builds
+
+#### Backend Layer
+
+- **API Server**: Express.js application with TypeScript
+- **Data Access**: Prisma ORM for type-safe database operations
+- **Caching**: Redis for performance optimization
+- **Error Handling**: Global error middleware with custom error types
+- **Validation**: Zod for request/response validation
+- **Logging**: Winston for structured logging
+
+#### Data Layer
+
+- **Primary Database**: PostgreSQL for persistent storage
+- **Caching Layer**: Redis for temporary data storage
+- **External Data**: Integration with Ergast F1 API
+- **Data Models**:
+  - Seasons
+  - Races
+  - Drivers
+  - Teams
+  - Circuits
+  - Results
+
+#### Infrastructure Layer
+
+- **Containerization**: Docker for consistent environments
+- **Orchestration**: Docker Compose for local development
+- **Reverse Proxy**: Nginx for routing and SSL termination
+- **CI/CD**: GitHub Actions for automated testing and deployment
+
+### Data Flow
+
+1. Client requests data through the frontend application
+2. Request is routed through Nginx to the backend API
+3. Backend checks Redis cache for requested data
+4. If cache miss, data is fetched from PostgreSQL
+5. If data doesn't exist in PostgreSQL, it's fetched from Ergast F1 API
+6. Response is cached in Redis and returned to the client
+7. Frontend updates the UI with the received data
+
+### Security Features
+
+- Input validation using Zod
+- Rate limiting on API endpoints
+- CORS configuration
+- Environment variable management
+- Type-safe database operations with Prisma
+
+### Performance Optimizations
+
+- Redis caching for frequently accessed data
+- Efficient database queries with Prisma
+- Frontend code splitting and lazy loading
+- Optimized Docker images
+- Nginx caching and compression
