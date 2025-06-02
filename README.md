@@ -12,7 +12,6 @@ App is deployed to fly.io
 
 - Backend API: [https://grandprix-backend.fly.dev/](https://grandprix-backend.fly.dev/)
 - Frontend Application: [https://grandprix-frontend.fly.dev/](https://grandprix-frontend.fly.dev/)
-- API Documentation: [https://grandprix-backend.fly.dev/api-docs](https://grandprix-backend.fly.dev/api-docs)
 
 ## 🏗️ Architecture
 
@@ -35,7 +34,9 @@ GrandPrixVault/
 
 ### Quick Start with Docker Compose
 
-The easiest way to run the project is using Docker Compose. This will set up all necessary services including the database, backend, and frontend.
+* To run the project using Docker Compose
+
+. This will set up all necessary services including the database, backend, and frontend.
 
 1. Clone the repository:
 
@@ -47,8 +48,9 @@ The easiest way to run the project is using Docker Compose. This will set up all
 2. Environment Setup:
 
    - The project includes `.env.example` files in both `backend/` and `frontend/` directories
-   - For Docker Compose setup, you need to modify these files as the environment variables are automatically configured
-   - If you're running services manually, copy these files to create your `.env` files and replace the placeholder values:
+   - Rename `.env.example` to .env in `backend/` and `frontend/` directories
+     
+     or using command line
 
      ```bash
      # For backend
@@ -58,27 +60,9 @@ The easiest way to run the project is using Docker Compose. This will set up all
      cp frontend/.env.example frontend/.env
      ```
 
-   Required environment variables for manual setup:
-
-   Backend:
-
-   - `POSTGRES_USER`: Database username
-   - `POSTGRES_PASSWORD`: Database password
-   - `DB_HOST`: Database host (e.g., localhost)
-   - `DB_PORT`: Database port (default: 5432)
-   - `POSTGRES_DB`: Database name
-   - `REDIS_HOST`: Redis host (e.g., localhost)
-   - `REDIS_PORT`: Redis port (default: 6379)
-   I have added env.example file with exact information for ease, since these are services that will be created on docker
-
-   Frontend:
-
-   - `API_URL`: Backend API URL (e.g., http://localhost:3000)
-
 3. Start all services:
 
    ```bash
-   FROM root
    cd infrastructure
    docker-compose up --build
    ```
@@ -90,94 +74,13 @@ The easiest way to run the project is using Docker Compose. This will set up all
    - Frontend: http://localhost:4300
    - Backend API: http://localhost:3000
    - Database: localhost:5432
+   - Swagger api-doc: http://localhost:3000/api-docs
 
 5. To stop all services:
    ```bash
-   FROM root
    cd infrastructure
    docker-compose down
    ```
-
-### Manual Setup (Alternative)
-
-If you prefer to run the services manually, follow these steps:
-
-#### Backend Setup
-
-1. Navigate to the backend directory:
-
-   ```bash
-   cd backend
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Set up environment variables:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Update the `.env` file with your database credentials and other configurations.
-
-4. Run database migrations:
-
-   ```bash
-   npx prisma migrate dev
-   ```
-
-5. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-#### Frontend Setup
-
-1. Navigate to the frontend directory:
-
-   ```bash
-   cd frontend
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-3. Set up environment variables:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-
-## 🛠️ Technology Stack
-
-### Backend
-
-- Node.js & Express
-- Prisma ORM
-- PostgreSQL
-- TypeScript
-- Jest for testing
-- Ergast API integration
-
-### Frontend
-
-- React
-- TypeScript
-- Modern UI components
-- Responsive design
-- State management
 
 ## 📚 API Documentation
 
@@ -189,6 +92,8 @@ The backend provides a RESTful API with the following main endpoints:
 - `/api/seasons` - Season data and standings
 
 For detailed API documentation, refer to the [API Documentation](./backend/docs/api.md).
+
+Database diagram ![Database Schema](./backend/docs/db-diagram.png)
 
 ## 🧪 Testing
 
@@ -273,7 +178,7 @@ The Grand Prix Vault system follows a modern microservices architecture with the
 #### Frontend Layer
 
 - **React Application**: Single-page application built with React and TypeScript
-- **State Management**: React Query for server state, React Context for UI state
+- **State Management**: React Query for server state, React Context for UI state, navigation state
 - **Routing**: React Router for client-side navigation
 - **Styling**: Tailwind CSS for responsive and modern UI
 - **Build System**: Vite for fast development and optimized production builds
@@ -304,18 +209,16 @@ The Grand Prix Vault system follows a modern microservices architecture with the
 
 - **Containerization**: Docker for consistent environments
 - **Orchestration**: Docker Compose for local development
-- **Reverse Proxy**: Nginx for routing and SSL termination
 - **CI/CD**: GitHub Actions for automated testing and deployment
 
 ### Data Flow
 
 1. Client requests data through the frontend application
-2. Request is routed through Nginx to the backend API
-3. Backend checks Redis cache for requested data
-4. If cache miss, data is fetched from PostgreSQL
-5. If data doesn't exist in PostgreSQL, it's fetched from Ergast F1 API
-6. Response is cached in Redis and returned to the client
-7. Frontend updates the UI with the received data
+2. Backend checks Redis cache for requested data
+3. If cache miss, data is fetched from PostgreSQL
+4. If data doesn't exist in PostgreSQL, it's fetched from Ergast F1 API
+5. Response is cached in Redis and returned to the client
+6. Frontend updates the UI with the received data
 
 ### Security Features
 
@@ -331,4 +234,3 @@ The Grand Prix Vault system follows a modern microservices architecture with the
 - Efficient database queries with Prisma
 - Frontend code splitting and lazy loading
 - Optimized Docker images
-- Nginx caching and compression

@@ -13,7 +13,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const API_URL = "https://grandprix-backend.fly.dev";
+const API_URL = "http://localhost:3000";
 
 const options: swaggerJsdoc.Options = {
   definition: {
