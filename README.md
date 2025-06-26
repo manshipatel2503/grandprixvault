@@ -64,7 +64,7 @@ GrandPrixVault/
 
    ```bash
    cd infrastructure
-   docker-compose up --build
+   docker compose up
    ```
 
    on docker compose up seed script runs that might take some time to feed data to database on first run
